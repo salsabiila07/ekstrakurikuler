@@ -1,20 +1,8 @@
-const SESSION_KEY = 'sim-ekskul-session';
+import { apiUrl } from './apiClient.js';
+import { getSessionToken, storeSessionToken } from './session.js';
 
-function getToken() {
-  return localStorage.getItem(SESSION_KEY);
-}
-
-export function getSessionToken() {
-  return getToken();
-}
-
-function storeToken(token) {
-  if (token) localStorage.setItem(SESSION_KEY, token);
-  else localStorage.removeItem(SESSION_KEY);
-}
-
-async function request(path, options = {}, token = getToken()) {
-  const response = await fetch(path, {
+async function request(path, options = {}, token = getSessionToken()) {
+  const response = await fetch(apiUrl(path), {
     ...options,
     headers: {
       ...(options.body ? { 'content-type': 'application/json' } : {}),
@@ -23,34 +11,53 @@ async function request(path, options = {}, token = getToken()) {
     },
   });
   const result = await response.json().catch(() => null);
-  if (!response.ok || !result?.success) throw new Error(result?.message || 'Tidak dapat terhubung ke layanan login');
+  if (!response.ok || !result?.success) {
+    const error = new Error(result?.message || 'Tidak dapat terhubung ke layanan login');
+    error.status = response.status;
+    error.errors = result?.errors || [];
+    throw error;
+  }
   return result.data;
 }
 
 export const authService = {
-  hasSession: () => Boolean(getToken()),
+  hasSession: () => Boolean(getSessionToken()),
 
   async login(credentials) {
-    const data = await request('/api/auth/login', { method: 'POST', body: JSON.stringify(credentials) }, null);
-    storeToken(data.token);
+    const data = await request('/auth/login', { method: 'POST', body: JSON.stringify(credentials) }, null);
+    storeSessionToken(data.token);
     return data.user;
   },
 
+  async requestPasswordReset(identifier) {
+    return request('/auth/forgot-password', {
+      method: 'POST',
+      body: JSON.stringify({ identifier }),
+    }, null);
+  },
+
+  async signup(credentials) {
+    return request('/auth/signup', {
+      method: 'POST',
+      body: JSON.stringify(credentials),
+    }, null);
+  },
+
   async restore() {
-    const token = getToken();
+    const token = getSessionToken();
     if (!token) return null;
     try {
-      const data = await request('/api/auth/me', {}, token);
+      const data = await request('/auth/me', {}, token);
       return data.user;
     } catch {
-      storeToken(null);
+      storeSessionToken(null);
       return null;
     }
   },
 
   async logout() {
-    const token = getToken();
-    storeToken(null);
-    if (token) await request('/api/auth/logout', { method: 'POST' }, token).catch(() => {});
+    const token = getSessionToken();
+    storeSessionToken(null);
+    if (token) await request('/auth/logout', { method: 'POST' }, token).catch(() => {});
   },
 };

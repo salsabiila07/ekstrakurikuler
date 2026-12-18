@@ -49,16 +49,12 @@ const overview = {
 export const dashboardService = {
   async getOverview() {
     const registrations = await registrationService.getAll();
-    return {
-      ...overview,
-      stats: overview.stats.map((item) => item.key === 'applicants'
-        ? { ...item, value: registrations.length, detail: 'Total pengajuan pendaftaran' }
-        : item),
-    };
+    return { ...overview, stats: overview.stats.map((item) => item.key === 'applicants'
+      ? { ...item, value: registrations.length, detail: 'Total pengajuan pendaftaran' } : item) };
   },
 
   getRoleOverview() {
-    return apiRequest('/api/dashboard/mine');
+    return apiRequest('/dashboard/mine');
   },
 };
 

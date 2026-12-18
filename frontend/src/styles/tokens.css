@@ -51,3 +51,38 @@
 body { min-width: 320px; min-height: 100vh; margin: 0; }
 
 :focus-visible { outline: 3px solid var(--color-primary-hover); outline-offset: 2px; }
+
+:root { color-scheme: light; }
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-primary: #c9a98c;
+  --color-primary-hover: #e0bc98;
+  --color-secondary: #a98568;
+  --color-background: #1d1916;
+  --color-surface: #29221d;
+  --color-accent-soft: #3b2f27;
+  --color-text: #f7eee5;
+  --color-text-secondary: #cdbdb0;
+  --color-text-muted: #a8978a;
+  --color-border: #504238;
+  --color-disabled: #5b4d42;
+  --color-success: #91bd98;
+  --color-success-text: #b4d8b9;
+  --color-success-bg: #2b4230;
+  --color-warning: #e2b36e;
+  --color-warning-text: #f0ca90;
+  --color-warning-bg: #49371f;
+  --color-danger: #e58b83;
+  --color-danger-text: #f2aaa3;
+  --color-danger-bg: #4c2927;
+  --color-info: #8db5d0;
+  --color-info-text: #b4d5e7;
+  --color-info-bg: #263c4a;
+  --color-text-accessible-muted: #cdbdb0;
+}
+
+[data-theme="dark"] body { color: var(--color-text); background: var(--color-background); }
+
+.theme-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 36px; padding: 0 11px; color: var(--color-text-secondary); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 999px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease, transform 180ms ease; }
+.theme-toggle:hover,.theme-toggle:focus-visible { color: var(--color-primary-hover); border-color: var(--color-primary); transform: translateY(-1px); }

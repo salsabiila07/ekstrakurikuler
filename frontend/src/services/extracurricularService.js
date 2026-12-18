@@ -1,10 +1,11 @@
 import { apiRequest } from './apiClient.js';
 
-function serialize(values) {
+function serialize(values, currentUser) {
   return {
     ...values,
     name: values.name.trim(),
     description: values.description.trim(),
+    coachId: values.coachId || currentUser?.id || '',
     coach: values.coach.trim(),
     location: values.location.trim(),
     quota: Number(values.quota),
@@ -13,29 +14,30 @@ function serialize(values) {
 }
 
 export const extracurricularService = {
-  getAll() {
-    return apiRequest('/api/extracurriculars');
+  getAll(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    return apiRequest(`/extracurriculars${query ? `?${query}` : ''}`);
   },
 
   async getById(id) {
     try {
-      return await apiRequest(`/api/extracurriculars/${encodeURIComponent(id)}`);
+      return await apiRequest(`/extracurriculars/${encodeURIComponent(id)}`);
     } catch (error) {
       if (error.status === 404) return null;
       throw error;
     }
   },
 
-  create(values) {
-    return apiRequest('/api/extracurriculars', { method: 'POST', body: JSON.stringify(serialize(values)) });
+  create(values, currentUser) {
+    return apiRequest('/extracurriculars', { method: 'POST', body: JSON.stringify(serialize(values, currentUser)) });
   },
 
-  update(id, values) {
-    return apiRequest(`/api/extracurriculars/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(serialize(values)) });
+  update(id, values, currentUser) {
+    return apiRequest(`/extracurriculars/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(serialize(values, currentUser)) });
   },
 
   remove(id) {
-    return apiRequest(`/api/extracurriculars/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    return apiRequest(`/extracurriculars/${encodeURIComponent(id)}`, { method: 'DELETE' });
   },
 };
 

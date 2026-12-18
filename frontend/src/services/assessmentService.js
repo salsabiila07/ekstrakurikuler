@@ -8,15 +8,15 @@ function queryString(filters) {
 
 export const assessmentService = {
   getRoster(extracurricularId) {
-    return apiRequest(`/api/assessments/roster${queryString({ extracurricularId })}`);
+    return apiRequest(`/assessments/roster${queryString({ extracurricularId })}`);
   },
   getMine(filters = {}) {
-    return apiRequest(`/api/assessments/mine${queryString(filters)}`);
+    return apiRequest(`/assessments/mine${queryString(filters)}`);
   },
   save(payload) {
-    return apiRequest('/api/assessments', { method: 'PUT', body: JSON.stringify(payload) });
+    return apiRequest('/assessments', { method: 'PUT', body: JSON.stringify(payload) });
   },
   getAdmin(filters = {}) {
-    return apiRequest(`/api/assessments${queryString(filters)}`);
+    return apiRequest(`/assessments${queryString(filters)}`);
   },
 };

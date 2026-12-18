@@ -7,7 +7,7 @@ import { extracurricularService, validateExtracurricular } from '../../services/
 import { useAuth } from '../../contexts/AuthContext.jsx';
 import './extracurriculars.css';
 
-const emptyForm = { name: '', description: '', coach: '', day: '', startTime: '', endTime: '', location: '', quota: '30', status: 'active', image: '' };
+const emptyForm = { name: '', description: '', coachId: '', coach: '', day: '', startTime: '', endTime: '', location: '', quota: '30', status: 'active', image: '' };
 const days = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'].map((day) => ({ value: day, label: day }));
 
 export default function ExtracurricularFormPage({ mode = 'create', role = 'admin' }) {
@@ -17,7 +17,7 @@ export default function ExtracurricularFormPage({ mode = 'create', role = 'admin
   const basePath = `/${role}/extracurriculars`;
   const { id } = useParams();
   const navigate = useNavigate();
-  const [values, setValues] = useState(() => ({ ...emptyForm, coach: isCoach ? user?.name || '' : '' }));
+  const [values, setValues] = useState(() => ({ ...emptyForm, coachId: isCoach ? user?.id || '' : '', coach: isCoach ? user?.name || '' : '' }));
   const [errors, setErrors] = useState({});
   const [pageState, setPageState] = useState(isEdit ? 'loading' : 'ready');
   const [pageError, setPageError] = useState('');
@@ -33,7 +33,7 @@ export default function ExtracurricularFormPage({ mode = 'create', role = 'admin
         setPageState('missing');
         return;
       }
-      setValues({ ...emptyForm, ...activity, quota: String(activity.quota) });
+      setValues({ ...emptyForm, ...activity, coach: activity.coach || activity.coachName || '', quota: String(activity.quota) });
       setPageState('ready');
     }).catch(() => {
       if (!active) return;
@@ -58,8 +58,8 @@ export default function ExtracurricularFormPage({ mode = 'create', role = 'admin
     setSaving(true);
     setPageError('');
     try {
-      if (isEdit) await extracurricularService.update(id, values);
-      else await extracurricularService.create(values);
+      if (isEdit) await extracurricularService.update(id, values, user);
+      else await extracurricularService.create(values, user);
       navigate(basePath, { replace: true, state: { notice: `Ekstrakurikuler berhasil ${isEdit ? 'diperbarui' : 'ditambahkan'}.` } });
     } catch (error) {
       setPageError(error.message || 'Data ekstrakurikuler gagal disimpan.');

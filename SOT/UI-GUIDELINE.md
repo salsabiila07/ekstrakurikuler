@@ -64,3 +64,12 @@ Desktop ≥1200; tablet 768–1199; mobile <768. Mobile is a reflow, not merely 
 
 ## Scope Guard
 PRD determines what; UI-GUIDELINE determines appearance/interaction; IMPLEMENTATION_PLAN determines architecture/order. No dark mode, new navigation model, random styles or features outside PRD without approval.
+
+## Approved Landing Scope Extension
+Landing additions use compact interactive cards for the filtered extracurricular catalog, weekly schedule preview, registration flow, and school map link. Keep the cream and light-brown direction, accessible controls, responsive reflow, and restrained motion.
+
+## Approved Theme Scope Extension
+Provide a light/dark theme toggle in public and authenticated navigation. Preserve readable contrast, visible focus, accessible labels, responsive controls, and token-based surfaces in both themes.
+
+## Approved Auth Scope Extension
+The login card includes an accessible forgot-password action displayed in a modal overlay with visible validation, loading state, success feedback, and a path back to login. It also includes a student Sign Up form and a restrained animated Sign In/Sign Up switch that moves the balanced split panels left/right while preserving responsive and keyboard-accessible behavior.

@@ -13,6 +13,6 @@ export const reportService = {
   get(filters) {
     const params = new URLSearchParams();
     for (const [key, value] of Object.entries(filters)) if (value && value !== 'all') params.set(key, value);
-    return apiRequest(`/api/reports?${params.toString()}`);
+    return apiRequest(`/reports?${params.toString()}`);
   },
 };

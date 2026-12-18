@@ -4,6 +4,7 @@ import { useLocation, useNavigate, Outlet } from 'react-router-dom';
 import { Avatar, Button } from '../components/ui/index.jsx';
 import { Sidebar, Topbar } from '../components/layout/index.jsx';
 import { useAuth } from '../contexts/AuthContext.jsx';
+import ThemeToggle from '../components/shared/ThemeToggle.jsx';
 import { roleNames, roleNavigation } from './navigation.js';
 import './application-shell.css';
 
@@ -84,13 +85,13 @@ export default function ApplicationShell({ role }) {
   }
 
   return (
-    <div className={`application-shell${expanded ? '' : ' is-compact'}${drawerOpen ? ' is-drawer-open' : ''}`}>
+    <div className={`application-shell${expanded ? ' is-expanded' : ''}${drawerOpen ? ' is-drawer-open' : ''}`}>
       {drawerOpen && <button className="application-shell__backdrop" type="button" tabIndex={-1} aria-hidden="true" onClick={closeDrawer} />}
       <Sidebar
         ref={sidebarRef}
         id={SIDEBAR_ID}
         className="application-shell__sidebar"
-        title="SIM Ekskul"
+        title="Manajemen Ekstrakurikuler"
         items={navItems}
         profile={{ name: user?.name || roleNames[role], caption: roleNames[role] }}
         footer={<Button className="application-shell__logout" variant="ghost" onClick={handleLogout}><LogOut size={18} /> <span>Keluar</span></Button>}
@@ -105,6 +106,7 @@ export default function ApplicationShell({ role }) {
           onMenuClick={toggleNavigation}
           menuExpanded={mobileViewport ? drawerOpen : expanded}
           menuControls={SIDEBAR_ID}
+          actions={<ThemeToggle />}
         />
         <main className="application-shell__content"><Outlet /></main>
       </div>

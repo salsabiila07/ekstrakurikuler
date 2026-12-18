@@ -64,3 +64,12 @@ No major feature outside: Landing, Login, Dashboard, Extracurricular Management,
 
 ## Definition of Done
 Landing/login/role access/dashboard/CRUD/registration/attendance/schedule/assessment/reports/PDF-print work; UI responsive; implementation follows UI-GUIDELINE and IMPLEMENTATION_PLAN.
+
+## Approved Landing Scope Extension
+The landing page also includes a filtered extracurricular catalog, a weekly schedule preview, a registration-flow preview, and a school map link. These previews use the approved five initial extracurriculars and route users to the existing authenticated flows.
+
+## Approved Theme Scope Extension
+The application supports light and dark themes. Users can toggle the theme from public and authenticated navigation, and the preference persists locally across visits.
+
+## Approved Auth Scope Extension
+Login includes a forgot-password request flow that accepts a username or email, validates the input, provides loading and success/error feedback, and returns a generic reset-request response. The auth page also includes a student Sign Up flow with name, username/email, password and confirmation validation, plus an animated Sign In/Sign Up mode switch that keeps the two-panel layout balanced.

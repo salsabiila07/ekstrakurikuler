@@ -28,13 +28,13 @@ function FormField({ label, hint, error, id, className = '', children }) {
 }
 
 export function Input({ label, hint, error, id, className = '', ...props }) {
-  return <FormField {...{ label, hint, error, id, className }}>{(field) => <input className="ui-control" {...field} {...props} />}</FormField>;
+  return <FormField {...{ label, hint, error, id, className }}>{(field) => <input className="ui-control" id={field.id} aria-describedby={field.describedBy} aria-invalid={field.invalid || undefined} {...props} />}</FormField>;
 }
 
 export function Select({ label, hint, error, id, options = [], placeholder, className = '', children, ...props }) {
   return (
     <FormField {...{ label, hint, error, id, className }}>
-      {(field) => <select className="ui-control" {...field} {...props}>
+      {(field) => <select className="ui-control" id={field.id} aria-describedby={field.describedBy} aria-invalid={field.invalid || undefined} {...props}>
         {placeholder && <option value="">{placeholder}</option>}
         {children || options.map(({ value, label: optionLabel }) => <option key={value} value={value}>{optionLabel}</option>)}
       </select>}
@@ -43,7 +43,7 @@ export function Select({ label, hint, error, id, options = [], placeholder, clas
 }
 
 export function Textarea({ label, hint, error, id, className = '', ...props }) {
-  return <FormField {...{ label, hint, error, id, className }}>{(field) => <textarea className="ui-control ui-textarea" {...field} {...props} />}</FormField>;
+  return <FormField {...{ label, hint, error, id, className }}>{(field) => <textarea className="ui-control ui-textarea" id={field.id} aria-describedby={field.describedBy} aria-invalid={field.invalid || undefined} {...props} />}</FormField>;
 }
 
 export function Badge({ tone = 'neutral', children, className = '' }) {

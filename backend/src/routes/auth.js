@@ -1,7 +1,7 @@
 import { createSession, deleteSession } from '../services/sessionService.js';
 import { requireAuth } from '../middleware/auth.js';
 
-const demoAccounts = process.env.NODE_ENV === 'development' || process.env.DEMO_AUTH === 'true' ? [
+let demoAccounts = process.env.NODE_ENV === 'development' || process.env.DEMO_AUTH === 'true' ? [
   { id: 'demo-admin', name: 'Admin Demo', username: 'admin', email: 'admin@giriharjo.sch.id', password: 'admin123', role: 'admin', status: 'active' },
   { id: 'demo-coach', name: 'Pembina Demo', username: 'pembina', email: 'pembina@giriharjo.sch.id', password: 'pembina123', role: 'coach', status: 'active' },
   { id: 'demo-student', name: 'Siswa Demo', username: 'siswa', email: 'siswa@giriharjo.sch.id', password: 'siswa123', role: 'student', status: 'active' },
@@ -25,6 +25,49 @@ async function readBody(request) {
 export async function authRouter(request, response) {
   const path = new URL(request.url, 'http://localhost').pathname;
 
+  if (path === '/api/auth/signup' && request.method === 'POST') {
+    let body;
+    try {
+      body = await readBody(request);
+    } catch {
+      sendJson(response, 400, { success: false, message: 'Permintaan tidak valid', errors: [] });
+      return;
+    }
+
+    const name = typeof body.name === 'string' ? body.name.trim() : '';
+    const username = typeof body.username === 'string' ? body.username.trim().toLowerCase() : '';
+    const password = typeof body.password === 'string' ? body.password : '';
+    const confirmation = typeof body.passwordConfirmation === 'string' ? body.passwordConfirmation : '';
+    const errors = [];
+    if (name.length < 2 || name.length > 80) errors.push({ field: 'name', message: 'Nama harus berisi 2–80 karakter.' });
+    if (username.length < 3) errors.push({ field: 'username', message: 'Username atau email minimal 3 karakter.' });
+    if (password.length < 8) errors.push({ field: 'password', message: 'Kata sandi minimal 8 karakter.' });
+    if (password !== confirmation) errors.push({ field: 'passwordConfirmation', message: 'Konfirmasi kata sandi tidak sama.' });
+    if (errors.length) {
+      sendJson(response, 400, { success: false, message: 'Periksa data pendaftaran Anda', errors });
+      return;
+    }
+
+    const exists = demoAccounts.some((candidate) => candidate.username === username || candidate.email === username);
+    if (exists) {
+      sendJson(response, 409, { success: false, message: 'Username atau email sudah terdaftar', errors: [{ field: 'username', message: 'Gunakan username atau email lain.' }] });
+      return;
+    }
+
+    const account = {
+      id: `student-${Date.now()}`,
+      name,
+      username,
+      email: username.includes('@') ? username : `${username}@giriharjo.sch.id`,
+      password,
+      role: 'student',
+      status: 'active',
+    };
+    demoAccounts.push(account);
+    sendJson(response, 201, { success: true, message: 'Akun berhasil dibuat. Silakan masuk.', data: { username: account.username } });
+    return;
+  }
+
   if (path === '/api/auth/login' && request.method === 'POST') {
     let credentials;
     try {
@@ -37,19 +80,47 @@ export async function authRouter(request, response) {
     const username = typeof credentials.username === 'string' ? credentials.username.trim().toLowerCase() : '';
     const password = typeof credentials.password === 'string' ? credentials.password : '';
     if (!username || !password) {
-      sendJson(response, 400, { success: false, message: 'Nama pengguna dan kata sandi wajib diisi', errors: [] });
+      sendJson(response, 400, { success: false, message: 'Wajib mengisi data.', errors: [] });
       return;
     }
 
-    const account = demoAccounts.find((candidate) => (candidate.username === username || candidate.email === username) && candidate.password === password && candidate.status === 'active');
-    if (!account) {
-      sendJson(response, 401, { success: false, message: 'Nama pengguna atau kata sandi tidak sesuai', errors: [] });
+    const account = demoAccounts.find((candidate) => candidate.username === username || candidate.email === username);
+    if (!account || account.status !== 'active') {
+      sendJson(response, 401, { success: false, message: 'Akun tidak ditemukan.', errors: [] });
+      return;
+    }
+    if (account.password !== password) {
+      sendJson(response, 401, { success: false, message: 'Password salah.', errors: [] });
       return;
     }
 
     const user = { id: account.id, name: account.name, username: account.username, role: account.role };
     const token = createSession(user);
     sendJson(response, 200, { success: true, message: 'Berhasil masuk', data: { user, token } });
+    return;
+  }
+
+  if (path === '/api/auth/forgot-password' && request.method === 'POST') {
+    let body;
+    try {
+      body = await readBody(request);
+    } catch {
+      sendJson(response, 400, { success: false, message: 'Permintaan tidak valid', errors: [] });
+      return;
+    }
+
+    const identifier = typeof body.identifier === 'string' ? body.identifier.trim() : '';
+    if (!identifier) {
+      sendJson(response, 400, { success: false, message: 'Nama pengguna atau email wajib diisi', errors: [] });
+      return;
+    }
+
+    // Keep the response generic so the endpoint does not reveal whether an account exists.
+    sendJson(response, 200, {
+      success: true,
+      message: 'Jika akun terdaftar, instruksi reset akan dikirim.',
+      data: null,
+    });
     return;
   }
 

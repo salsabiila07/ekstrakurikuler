@@ -1,0 +1,307 @@
+{
+  "info": {
+    "_postman_id": "9d0e6f52-e834-4e88-945f-6a72d31ad5d9",
+    "name": "SIM Ekstrakurikuler API",
+    "description": "Postman Collection untuk backend SIM Ekstrakurikuler. Pilih role melalui request Login; token disimpan di collection variable token. Password akun seed perlu diset sebagai bcrypt hash terlebih dahulu.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      { "key": "token", "value": "{{token}}", "type": "string" }
+    ]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:3000/api/v1", "type": "string" },
+    { "key": "token", "value": "", "type": "string" },
+    { "key": "userId", "value": "", "type": "string" },
+    { "key": "username", "value": "admin", "type": "string" },
+    { "key": "password", "value": "", "type": "string" },
+    { "key": "activityId", "value": "activity-pramuka", "type": "string" },
+    { "key": "scheduleId", "value": "schedule-pramuka", "type": "string" },
+    { "key": "registrationId", "value": "registration-demo", "type": "string" },
+    { "key": "studentId", "value": "demo-student", "type": "string" },
+    { "key": "coachId", "value": "demo-coach", "type": "string" },
+    { "key": "period", "value": "2026-S1", "type": "string" },
+    { "key": "reportType", "value": "recap", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health check",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "noauth" },
+            "url": "{{baseUrl}}/health",
+            "description": "Publik. DB harus aktif agar menerima status 200."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.success && body.data && body.data.token) {",
+                  "  pm.collectionVariables.set('token', body.data.token);",
+                  "  if (body.data.user) pm.collectionVariables.set('userId', body.data.user.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": { "type": "noauth" },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/auth/login",
+            "description": "Publik. Simpan token di collection variable untuk request terproteksi. Isi password sendiri."
+          }
+        },
+        {
+          "name": "Signup siswa",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "noauth" },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Siswa Baru\",\n  \"username\": \"siswa-baru\",\n  \"password\": \"{{password}}\",\n  \"passwordConfirmation\": \"{{password}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/auth/signup",
+            "description": "Publik. Username harus unik; role otomatis student."
+          }
+        },
+        {
+          "name": "Forgot password",
+          "request": {
+            "method": "POST",
+            "auth": { "type": "noauth" },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"siswa@example.test\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/auth/forgot-password"
+          }
+        },
+        {
+          "name": "Me",
+          "request": { "method": "GET", "url": "{{baseUrl}}/auth/me" }
+        },
+        {
+          "name": "Logout",
+          "request": { "method": "POST", "url": "{{baseUrl}}/auth/logout" },
+          "description": "Strategi JWT stateless: klien membuang token setelah logout."
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "item": [
+        { "name": "Dashboard saya", "request": { "method": "GET", "url": "{{baseUrl}}/dashboard/mine" } }
+      ]
+    },
+    {
+      "name": "Ekstrakurikuler",
+      "item": [
+        {
+          "name": "List",
+          "request": { "method": "GET", "url": "{{baseUrl}}/extracurriculars?page=1&limit=20" }
+        },
+        {
+          "name": "Detail",
+          "request": { "method": "GET", "url": "{{baseUrl}}/extracurriculars/{{activityId}}" }
+        },
+        {
+          "name": "Create",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Klub Sains\",\n  \"description\": \"Kegiatan eksperimen sains\",\n  \"coachId\": \"{{coachId}}\",\n  \"day\": \"Senin\",\n  \"startTime\": \"15:00\",\n  \"endTime\": \"16:00\",\n  \"location\": \"Ruang kelas\",\n  \"quota\": 20,\n  \"status\": \"active\",\n  \"image\": null\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/extracurriculars"
+          }
+        },
+        {
+          "name": "Update",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Pramuka\",\n  \"description\": \"Belajar mandiri dan bekerja sama\",\n  \"coachId\": \"{{coachId}}\",\n  \"day\": \"Selasa\",\n  \"startTime\": \"15:00\",\n  \"endTime\": \"16:30\",\n  \"location\": \"Lapangan sekolah\",\n  \"quota\": 30,\n  \"status\": \"active\",\n  \"image\": \"/images/pramuka.jpg\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/extracurriculars/{{activityId}}"
+          }
+        },
+        {
+          "name": "Delete",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/extracurriculars/{{activityId}}" },
+          "description": "Berhati-hati saat menjalankan; akan menghapus kegiatan jika tidak memiliki data terkait."
+        }
+      ]
+    },
+    {
+      "name": "Registrations",
+      "item": [
+        {
+          "name": "List admin",
+          "request": { "method": "GET", "url": "{{baseUrl}}/registrations?status=all&page=1&limit=20" }
+        },
+        {
+          "name": "Mine siswa",
+          "request": { "method": "GET", "url": "{{baseUrl}}/registrations/mine?page=1&limit=20" }
+        },
+        {
+          "name": "Roster coach",
+          "request": { "method": "GET", "url": "{{baseUrl}}/registrations/coach?page=1&limit=20" }
+        },
+        {
+          "name": "Create pendaftaran",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"extracurricularId\": \"{{activityId}}\",\n  \"studentName\": \"Siswa Demo\",\n  \"studentClass\": \"Kelas 5\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/registrations"
+          }
+        },
+        {
+          "name": "Review pendaftaran",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"accepted\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/registrations/{{registrationId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Schedules",
+      "item": [
+        { "name": "List admin", "request": { "method": "GET", "url": "{{baseUrl}}/schedules?page=1&limit=20" } },
+        { "name": "Mine coach", "request": { "method": "GET", "url": "{{baseUrl}}/schedules/mine?page=1&limit=20" } },
+        { "name": "Activities coach", "request": { "method": "GET", "url": "{{baseUrl}}/schedules/mine/activities?page=1&limit=20" } },
+        { "name": "Timetable", "request": { "method": "GET", "url": "{{baseUrl}}/schedules/timetable?page=1&limit=20" } },
+        {
+          "name": "Create",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"extracurricularId\": \"{{activityId}}\",\n  \"date\": \"2026-12-14\",\n  \"day\": \"Senin\",\n  \"startTime\": \"15:00\",\n  \"endTime\": \"16:30\",\n  \"location\": \"Lapangan sekolah\",\n  \"coachId\": \"{{coachId}}\",\n  \"status\": \"scheduled\",\n  \"changeInformation\": \"\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/schedules"
+          }
+        },
+        {
+          "name": "Update",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"extracurricularId\": \"{{activityId}}\",\n  \"date\": \"2026-12-14\",\n  \"day\": \"Senin\",\n  \"startTime\": \"15:00\",\n  \"endTime\": \"16:30\",\n  \"location\": \"Lapangan sekolah\",\n  \"coachId\": \"{{coachId}}\",\n  \"status\": \"changed\",\n  \"changeInformation\": \"Lokasi diperbarui\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/schedules/{{scheduleId}}"
+          }
+        },
+        { "name": "Delete", "request": { "method": "DELETE", "url": "{{baseUrl}}/schedules/{{scheduleId}}" } }
+      ]
+    },
+    {
+      "name": "Attendance",
+      "item": [
+        {
+          "name": "List admin",
+          "request": { "method": "GET", "url": "{{baseUrl}}/attendance?extracurricularId={{activityId}}&studentId={{studentId}}&status=present&from=2026-12-01&to=2026-12-31&page=1&limit=20" }
+        },
+        { "name": "Mine siswa atau coach", "request": { "method": "GET", "url": "{{baseUrl}}/attendance/mine?page=1&limit=20" } },
+        { "name": "Roster jadwal", "request": { "method": "GET", "url": "{{baseUrl}}/attendance/schedules/{{scheduleId}}" } },
+        {
+          "name": "Simpan batch",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"entries\": [\n    {\n      \"studentId\": \"{{studentId}}\",\n      \"status\": \"present\",\n      \"notes\": \"\"\n    }\n  ]\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/attendance/schedules/{{scheduleId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Assessments",
+      "item": [
+        {
+          "name": "List admin",
+          "request": { "method": "GET", "url": "{{baseUrl}}/assessments?extracurricularId={{activityId}}&period={{period}}&studentId={{studentId}}&page=1&limit=20" }
+        },
+        { "name": "Roster coach", "request": { "method": "GET", "url": "{{baseUrl}}/assessments/roster?extracurricularId={{activityId}}" } },
+        { "name": "Mine coach", "request": { "method": "GET", "url": "{{baseUrl}}/assessments/mine?extracurricularId={{activityId}}&period={{period}}" } },
+        {
+          "name": "Simpan batch",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"extracurricularId\": \"{{activityId}}\",\n  \"period\": \"{{period}}\",\n  \"entries\": [\n    {\n      \"studentId\": \"{{studentId}}\",\n      \"skillScore\": 85,\n      \"disciplineScore\": 90,\n      \"activityScore\": 88,\n      \"developmentNotes\": \"Aktif bekerja sama.\"\n    }\n  ]\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/assessments"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reports",
+      "item": [
+        {
+          "name": "Generate report",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reports?type={{reportType}}&extracurricularId={{activityId}}&from=2026-12-01&to=2026-12-31&period={{period}}&page=1&limit=20",
+            "description": "Role admin atau principal. reportType: participants, registrations, attendance, assessments, activities, atau recap. Status dapat ditambahkan sesuai tipe laporan."
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -10,31 +10,31 @@ function serialize(values) {
 
 export const scheduleService = {
   getAll() {
-    return apiRequest('/api/schedules');
+    return apiRequest('/schedules');
   },
 
   getMine() {
-    return apiRequest('/api/schedules/mine');
+    return apiRequest('/schedules/mine');
   },
 
   getTimetable() {
-    return apiRequest('/api/schedules/timetable');
+    return apiRequest('/schedules/timetable');
   },
 
   getMyActivities() {
-    return apiRequest('/api/schedules/mine/activities');
+    return apiRequest('/schedules/mine/activities');
   },
 
   create(values) {
-    return apiRequest('/api/schedules', { method: 'POST', body: JSON.stringify(serialize(values)) });
+    return apiRequest('/schedules', { method: 'POST', body: JSON.stringify(serialize(values)) });
   },
 
   update(id, values) {
-    return apiRequest(`/api/schedules/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(serialize(values)) });
+    return apiRequest(`/schedules/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(serialize(values)) });
   },
 
   remove(id) {
-    return apiRequest(`/api/schedules/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    return apiRequest(`/schedules/${encodeURIComponent(id)}`, { method: 'DELETE' });
   },
 };
 

@@ -82,3 +82,12 @@ Do not repeat SOT, explain code line-by-line, output full files unnecessarily, c
 
 ## Scope Lock
 Do not add payment, chat, AI assistant, push notification, e-learning, academic grading, payroll, inventory, dark mode, native mobile app or other academic modules without explicit PRD change.
+
+## Approved Landing Scope Extension
+Step 3 includes a filtered extracurricular catalog, weekly schedule preview, registration-flow preview, and school map link. The additions remain public previews and use the existing login and role-scoped pages for full actions.
+
+## Approved Theme Scope Extension
+Add a shared theme context with a persistent light/dark preference, global design tokens, and toggle controls in the landing navbar and authenticated topbar.
+
+## Approved Auth Scope Extension
+Step 4 includes the forgot-password request UI and `/api/auth/forgot-password` response flow with generic account-safe feedback, plus a student Sign Up form, `/api/auth/signup` flow, validation, and an animated balanced Sign In/Sign Up panel switch.

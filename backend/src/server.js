@@ -17,6 +17,11 @@ function sendJson(response, status, body) {
 
 const server = createServer(async (request, response) => {
   try {
+    const requestUrl = new URL(request.url || '/', 'http://localhost');
+    if (requestUrl.pathname.startsWith('/api/v1/')) {
+      request.url = `${requestUrl.pathname.replace(/^\/api\/v1/, '/api')}${requestUrl.search}`;
+    }
+
     if (request.url === '/api/health' && request.method === 'GET') {
       sendJson(response, 200, { success: true, message: 'Backend siap', data: { status: 'ok' } });
       return;
