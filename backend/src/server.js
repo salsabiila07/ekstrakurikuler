@@ -10,6 +10,23 @@ import { dashboardRouter } from './routes/dashboard.js';
 
 const port = Number(process.env.PORT) || 3000;
 
+const allowedOrigins = new Set([
+  'https://sim-ekstrakurikuler.vercel.app',
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+]);
+
+function applyCorsHeaders(request, response) {
+  const origin = request.headers.origin;
+  if (origin && allowedOrigins.has(origin)) {
+    response.setHeader('access-control-allow-origin', origin);
+    response.setHeader('vary', 'Origin');
+  }
+  response.setHeader('access-control-allow-methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
+  response.setHeader('access-control-allow-headers', 'Content-Type, Authorization');
+  response.setHeader('access-control-max-age', '86400');
+}
+
 function sendJson(response, status, body) {
   response.writeHead(status, { 'content-type': 'application/json; charset=utf-8' });
   response.end(JSON.stringify(body));
@@ -17,6 +34,14 @@ function sendJson(response, status, body) {
 
 const server = createServer(async (request, response) => {
   try {
+    applyCorsHeaders(request, response);
+
+    if (request.method === 'OPTIONS') {
+      response.writeHead(204);
+      response.end();
+      return;
+    }
+
     const requestUrl = new URL(request.url || '/', 'http://localhost');
     if (requestUrl.pathname.startsWith('/api/v1/')) {
       request.url = `${requestUrl.pathname.replace(/^\/api\/v1/, '/api')}${requestUrl.search}`;
@@ -67,13 +92,4 @@ const server = createServer(async (request, response) => {
       return;
     }
 
-    sendJson(response, 404, { success: false, message: 'Rute tidak ditemukan', errors: [] });
-  } catch {
-    if (!response.headersSent) sendJson(response, 500, { success: false, message: 'Terjadi kesalahan pada server', errors: [] });
-    else response.end();
-  }
-});
-
-server.listen(port, () => {
-  console.log(`SIM Ekstrakurikuler API berjalan di port ${port}`);
-});
+    sendJson(response,
