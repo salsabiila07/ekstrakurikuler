@@ -6,9 +6,21 @@
 .coach-participants-toolbar span { color: var(--color-text-secondary); font-size: 12px; }
 .coach-participants-toolbar .ui-search { width: min(100%, 360px); }
 .coach-participants-state { padding: 24px; color: var(--color-text-secondary); text-align: center; }
+.coach-participant-groups { display: grid; gap: 16px; }
+.coach-participant-group { min-width: 0; padding: 16px; background: linear-gradient(125deg, #fffdf9, #f8f1e9); border: 1px solid var(--color-border); border-top: 3px solid #9a7657; border-radius: 14px; }
+.coach-participant-group--1 { background: linear-gradient(125deg, #fffdf9, #f3e8dc); border-top-color: #b58e6c; }
+.coach-participant-group--2 { background: linear-gradient(125deg, #fffdf9, #eee2d5); border-top-color: #76563d; }
+.coach-participant-group__heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 12px; }
+.coach-participant-group__heading h2 { margin: 0; font-size: 17px; }
+.coach-participant-group__heading p { margin: 4px 0 0; color: var(--color-text-secondary); font-size: 12px; }
+.coach-participant-group__heading > span { flex: none; padding: 6px 10px; color: #674a33; background: linear-gradient(130deg, #efe4d8, #dfc9b4); border: 1px solid #dfc9b4; border-radius: 999px; font-size: 12px; font-weight: 700; }
+[data-theme="dark"] .coach-participant-group { background: linear-gradient(125deg, var(--color-surface), #342920); }
+[data-theme="dark"] .coach-participant-group__heading > span { color: var(--color-text); background: var(--color-accent-soft); border-color: var(--color-border); }
 @media (max-width: 767px) {
   .coach-participants-page { gap: 16px; }
   .coach-participants-card { padding: 15px; }
   .coach-participants-toolbar { align-items: stretch; flex-direction: column; }
   .coach-participants-toolbar .ui-search { width: 100%; }
+  .coach-participant-group { padding: 12px; }
+  .coach-participant-group__heading { align-items: flex-start; }
 }

@@ -2,8 +2,9 @@ import { randomUUID } from 'node:crypto';
 import { listRegistrations } from './registrationService.js';
 import { listSchedules } from './scheduleService.js';
 import { findExtracurricular } from './extracurricularService.js';
+import { loadCollection, saveCollection } from './stateStore.js';
 
-const assessments = [];
+const assessments = loadCollection('assessments', []);
 const scoreFields = ['skillScore', 'disciplineScore', 'activityScore'];
 
 function raise(status, message) {
@@ -67,5 +68,6 @@ export function saveAssessments(coachId, extracurricularId, period, entries) {
     else assessments.push(record);
     return assessmentDetails(record);
   });
+  saveCollection('assessments', assessments);
   return saved;
 }

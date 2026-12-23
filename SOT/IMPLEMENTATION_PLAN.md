@@ -91,3 +91,6 @@ Add a shared theme context with a persistent light/dark preference, global desig
 
 ## Approved Auth Scope Extension
 Step 4 includes the forgot-password request UI and `/api/auth/forgot-password` response flow with generic account-safe feedback, plus a student Sign Up form, `/api/auth/signup` flow, validation, and an animated balanced Sign In/Sign Up panel switch.
+
+## Approved Persistent Data Extension
+Backend collections for accounts, extracurriculars, registrations, schedules, attendance, and assessments use atomic local-file persistence under `backend/data/`. Keep that generated data out of version control and store account passwords as salted hashes.

@@ -1,12 +1,38 @@
+import { randomBytes, randomUUID, scryptSync, timingSafeEqual } from 'node:crypto';
 import { createSession, deleteSession } from '../services/sessionService.js';
+import { loadCollection, saveCollection } from '../services/stateStore.js';
 import { requireAuth } from '../middleware/auth.js';
 
-let demoAccounts = process.env.NODE_ENV === 'development' || process.env.DEMO_AUTH === 'true' ? [
+const defaultAccounts = process.env.NODE_ENV === 'development' || process.env.DEMO_AUTH === 'true' ? [
   { id: 'demo-admin', name: 'Admin Demo', username: 'admin', email: 'admin@giriharjo.sch.id', password: 'admin123', role: 'admin', status: 'active' },
   { id: 'demo-coach', name: 'Pembina Demo', username: 'pembina', email: 'pembina@giriharjo.sch.id', password: 'pembina123', role: 'coach', status: 'active' },
   { id: 'demo-student', name: 'Siswa Demo', username: 'siswa', email: 'siswa@giriharjo.sch.id', password: 'siswa123', role: 'student', status: 'active' },
   { id: 'demo-principal', name: 'Kepala Sekolah Demo', username: 'kepala', email: 'kepala@giriharjo.sch.id', password: 'kepala123', role: 'principal', status: 'active' },
 ] : [];
+
+function hashPassword(password) {
+  const salt = randomBytes(16).toString('hex');
+  return `${salt}:${scryptSync(password, salt, 64).toString('hex')}`;
+}
+
+function verifyPassword(password, storedHash) {
+  if (typeof storedHash !== 'string') return false;
+  const [salt, expectedHex] = storedHash.split(':');
+  if (!salt || !/^[a-f0-9]{128}$/i.test(expectedHex || '')) return false;
+  const expected = Buffer.from(expectedHex, 'hex');
+  const actual = scryptSync(password, salt, expected.length);
+  return timingSafeEqual(actual, expected);
+}
+
+let demoAccounts = loadCollection('accounts', defaultAccounts.map(({ password, ...account }) => ({ ...account, passwordHash: hashPassword(password) })));
+let migratedLegacyPasswords = false;
+demoAccounts = demoAccounts.map((account) => {
+  if (!account.password || account.passwordHash) return account;
+  migratedLegacyPasswords = true;
+  const { password, ...safeAccount } = account;
+  return { ...safeAccount, passwordHash: hashPassword(password) };
+});
+if (migratedLegacyPasswords) saveCollection('accounts', demoAccounts);
 
 function sendJson(response, status, body) {
   response.writeHead(status, { 'content-type': 'application/json; charset=utf-8' });
@@ -55,15 +81,16 @@ export async function authRouter(request, response) {
     }
 
     const account = {
-      id: `student-${Date.now()}`,
+      id: randomUUID(),
       name,
       username,
       email: username.includes('@') ? username : `${username}@giriharjo.sch.id`,
-      password,
+      passwordHash: hashPassword(password),
       role: 'student',
       status: 'active',
     };
     demoAccounts.push(account);
+    saveCollection('accounts', demoAccounts);
     sendJson(response, 201, { success: true, message: 'Akun berhasil dibuat. Silakan masuk.', data: { username: account.username } });
     return;
   }
@@ -89,7 +116,7 @@ export async function authRouter(request, response) {
       sendJson(response, 401, { success: false, message: 'Akun tidak ditemukan.', errors: [] });
       return;
     }
-    if (account.password !== password) {
+    if (!verifyPassword(password, account.passwordHash)) {
       sendJson(response, 401, { success: false, message: 'Password salah.', errors: [] });
       return;
     }

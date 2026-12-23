@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { loadCollection, saveCollection } from './stateStore.js';
 
 let activities = [
   { id: 'ekskul-tari', name: 'Tari', description: 'Mengekspresikan kreativitas melalui gerak dan seni tari.', coach: 'Pembina Demo', coachId: 'demo-coach', day: 'Rabu', startTime: '13:30', endTime: '15:00', location: 'Ruang kesenian', quota: 25, status: 'active', image: '/images/tari.jpg' },
@@ -13,6 +14,8 @@ Object.assign(activities.find(({ id }) => id === 'ekskul-pramuka'), { day: 'Sabt
 Object.assign(activities.find(({ id }) => id === 'ekskul-it'), { day: 'Selasa', startTime: '12:00', endTime: '13:00', classSchedules: [{ grades: [3, 4, 5, 6], day: 'Selasa', startTime: '12:00', endTime: '13:00' }] });
 Object.assign(activities.find(({ id }) => id === 'ekskul-bahasa-inggris'), { day: 'Selasa', startTime: '11:00', endTime: '12:00', classSchedules: [{ grades: [1, 2], day: 'Selasa', startTime: '11:00', endTime: '12:00' }] });
 Object.assign(activities.find(({ id }) => id === 'ekskul-btq'), { day: 'Senin', startTime: '11:00', endTime: '12:00', classSchedules: [{ grades: [1, 2], day: 'Senin', startTime: '11:00', endTime: '12:00' }, { grades: [3, 4, 5, 6], day: 'Senin', startTime: '12:00', endTime: '13:00' }] });
+
+activities = loadCollection('activities', activities);
 
 export function listExtracurriculars() {
   return activities.toSorted((a, b) => a.name.localeCompare(b.name, 'id'));
@@ -33,6 +36,7 @@ export function findExtracurricular(id) {
 export function createExtracurricular(values) {
   const activity = { ...values, quota: Number(values.quota), id: randomUUID() };
   activities = [...activities, activity];
+  saveCollection('activities', activities);
   return activity;
 }
 
@@ -40,12 +44,14 @@ export function updateExtracurricular(id, values) {
   const index = activities.findIndex((activity) => activity.id === id);
   if (index < 0) return null;
   activities[index] = { ...activities[index], ...values, quota: Number(values.quota), id };
+  saveCollection('activities', activities);
   return activities[index];
 }
 
 export function deleteExtracurricular(id) {
   const currentLength = activities.length;
   activities = activities.filter((activity) => activity.id !== id);
+  if (activities.length !== currentLength) saveCollection('activities', activities);
   return activities.length !== currentLength;
 }
 

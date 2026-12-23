@@ -73,3 +73,6 @@ The application supports light and dark themes. Users can toggle the theme from 
 
 ## Approved Auth Scope Extension
 Login includes a forgot-password request flow that accepts a username or email, validates the input, provides loading and success/error feedback, and returns a generic reset-request response. The auth page also includes a student Sign Up flow with name, username/email, password and confirmation validation, plus an animated Sign In/Sign Up mode switch that keeps the two-panel layout balanced.
+
+## Approved Persistent Data Extension
+Backend accounts, extracurricular changes, registrations, schedules, attendance, and assessments are stored in a local backend data file and remain available after backend restarts. The local data file is excluded from version control; account passwords are stored as salted hashes.

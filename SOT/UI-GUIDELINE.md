@@ -73,3 +73,6 @@ Provide a light/dark theme toggle in public and authenticated navigation. Preser
 
 ## Approved Auth Scope Extension
 The login card includes an accessible forgot-password action displayed in a modal overlay with visible validation, loading state, success feedback, and a path back to login. It also includes a student Sign Up form and a restrained animated Sign In/Sign Up switch that moves the balanced split panels left/right while preserving responsive and keyboard-accessible behavior.
+
+## Approved Dashboard Presentation Extension
+Refresh the visual presentation of all role dashboards and the authenticated sidebar using the approved cream and light-brown palette. The sidebar may use a light-brown background or subtle brown gradient with cream text and a clearly differentiated active item. Dashboard feature icons and small card accents may use varied cream, sand, caramel, and brown gradients to distinguish sections while keeping the overall theme brown and cream. Interactive dashboard and navigation elements may use restrained 150–200ms transitions; honor reduced-motion preferences and preserve responsive layout, contrast, focus visibility, and existing dashboard data and actions.

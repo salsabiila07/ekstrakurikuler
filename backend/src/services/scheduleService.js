@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { findExtracurricular, listExtracurriculars, listExtracurricularsForCoach } from './extracurricularService.js';
 import { listStudentRegistrations } from './registrationService.js';
+import { loadCollection, saveCollection } from './stateStore.js';
 
 const weekdays = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 const coachNames = { 'demo-coach': 'Pembina Demo' };
@@ -62,6 +63,7 @@ let schedules = [
   { id: 'schedule-pramuka', extracurricularId: 'ekskul-pramuka', date: first.date, day: first.day, startTime: '10:00', endTime: '12:00', location: 'Lapangan sekolah', coachId: 'demo-coach', status: 'scheduled', changeInformation: '' },
   { id: 'schedule-tari', extracurricularId: 'ekskul-tari', date: fourth.date, day: fourth.day, startTime: '11:00', endTime: '12:00', location: 'Ruang kesenian', coachId: 'demo-coach', status: 'scheduled', changeInformation: '' },
 ];
+schedules = loadCollection('schedules', schedules);
 
 function raise(status, message) {
   const error = new Error(message);
@@ -153,6 +155,7 @@ export function findSchedule(id) {
 export function createSchedule(values) {
   const schedule = { ...values, id: randomUUID() };
   schedules.push(schedule);
+  saveCollection('schedules', schedules);
   return withDetails(schedule);
 }
 
@@ -160,12 +163,14 @@ export function updateSchedule(id, values) {
   const index = schedules.findIndex((item) => item.id === id);
   if (index < 0) return null;
   schedules[index] = { ...schedules[index], ...values, id };
+  saveCollection('schedules', schedules);
   return withDetails(schedules[index]);
 }
 
 export function deleteSchedule(id) {
   const length = schedules.length;
   schedules = schedules.filter((item) => item.id !== id);
+  if (schedules.length !== length) saveCollection('schedules', schedules);
   return schedules.length !== length;
 }
 

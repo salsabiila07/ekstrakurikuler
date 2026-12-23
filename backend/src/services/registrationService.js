@@ -1,8 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { findExtracurricular } from './extracurricularService.js';
 import { listSchedules } from './scheduleService.js';
+import { loadCollection, saveCollection } from './stateStore.js';
 
-const registrations = [];
+const registrations = loadCollection('registrations', []);
 
 const romanGrades = { I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6 };
 
@@ -78,6 +79,7 @@ export function createRegistration(student, extracurricularId, identity) {
     status: 'pending',
   };
   registrations.push(registration);
+  saveCollection('registrations', registrations);
   return withActivity(registration);
 }
 
@@ -98,5 +100,6 @@ export function setRegistrationStatus(id, status) {
   }
 
   registration.status = status;
+  saveCollection('registrations', registrations);
   return withActivity(registration);
 }

@@ -4,10 +4,19 @@
 .role-dashboard-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
 .role-dashboard-stats .ui-stat-card { position: relative; overflow: hidden; border-color: #e9dfd5; box-shadow: 0 4px 16px rgb(51 44 39 / 3%); transition: transform 180ms ease, box-shadow 180ms ease; }
 .role-dashboard-stats .ui-stat-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgb(51 44 39 / 7%); }
-.role-dashboard-stats .ui-stat-card__icon { display: grid; place-items: center; width: 36px; height: 36px; color: var(--color-primary-hover); background: var(--color-accent-soft); border-radius: 11px; }
+.role-dashboard-stats .ui-stat-card { background: linear-gradient(145deg, var(--color-surface), #f8f0e7); }
+.role-dashboard-stats .ui-stat-card__icon { display: grid; place-items: center; width: 38px; height: 38px; color: #fffaf4; background: linear-gradient(145deg, #9a7657, #c9a98c); border-radius: 12px; box-shadow: inset 0 1px rgb(255 255 255 / 32%), 0 3px 8px rgb(92 66 43 / 12%); }
+.role-dashboard-stats .ui-stat-card:nth-child(2) .ui-stat-card__icon { color: #674a33; background: linear-gradient(145deg, #ead9c7, #c9a98c); }
+.role-dashboard-stats .ui-stat-card:nth-child(3) .ui-stat-card__icon { background: linear-gradient(145deg, #b58e6c, #dfc9b4); }
+.role-dashboard-stats .ui-stat-card:nth-child(4) .ui-stat-card__icon { background: linear-gradient(145deg, #76563d, #a88260); }
 .role-dashboard-stats .ui-stat-card__value { font-size: 30px; }
 .role-dashboard-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 18px; }
-.role-dashboard-panel { min-width: 0; border-color: #e9dfd5; box-shadow: 0 4px 18px rgb(51 44 39 / 3%); }
+.role-dashboard-panel { min-width: 0; background: linear-gradient(145deg, var(--color-surface), #fbf7f2); border-color: #e9dfd5; box-shadow: 0 4px 18px rgb(51 44 39 / 3%); }
+.role-dashboard-grid .role-dashboard-panel:first-child { border-top: 3px solid #9a7657; }
+.role-dashboard-grid .role-dashboard-panel:last-child { border-top: 3px solid #c9a98c; }
+.role-dashboard > .role-dashboard-panel { border-top: 3px solid #a88260; }
+.role-dashboard-panel { transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease; }
+.role-dashboard-panel:hover { border-color: #d8c5b2; box-shadow: 0 8px 22px rgb(51 44 39 / 6%); transform: translateY(-1px); }
 .role-dashboard-panel__heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 16px; }
 .role-dashboard-panel__heading h2 { margin: 0; font-size: 18px; letter-spacing: -.01em; }
 .role-dashboard-panel__heading p { margin: 5px 0 0; color: var(--color-text-secondary); font-size: 13px; }
@@ -28,6 +37,8 @@
 .role-dashboard-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 18px; }
 .role-dashboard-report-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .role-dashboard-report-list > div { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px; background: linear-gradient(120deg, #f8f4ee, #fffdf9); border: 1px solid var(--color-border); border-radius: 12px; }
+.role-dashboard-report-list > div { transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease; }
+.role-dashboard-report-list > div:hover { border-color: #c9a98c; transform: translateY(-1px); }
 .role-dashboard-report-list span { color: var(--color-text-secondary); font-size: 13px; }
 .role-dashboard-report-list strong { font-size: 20px; }
 @media (max-width: 1000px) {
@@ -46,3 +57,13 @@
   .role-dashboard-actions { flex-direction: column; }
   .role-dashboard-actions > * { justify-content: center; }
 }
+@media (prefers-reduced-motion: reduce) {
+  .role-dashboard-panel,.role-dashboard-stats .ui-stat-card,.role-dashboard-schedule,.role-dashboard-report-list > div { transition-duration: .01ms; }
+  .role-dashboard-panel:hover,.role-dashboard-stats .ui-stat-card:hover,.role-dashboard-report-list > div:hover { transform: none; }
+}
+[data-theme="dark"] .role-dashboard .ui-page-header { background: linear-gradient(110deg, var(--color-surface), #342920); }
+[data-theme="dark"] .role-dashboard-panel { border-color: var(--color-border); }
+[data-theme="dark"] .role-dashboard-panel:hover,[data-theme="dark"] .role-dashboard-report-list > div:hover { border-color: var(--color-primary); }
+[data-theme="dark"] .role-dashboard-stats .ui-stat-card,[data-theme="dark"] .role-dashboard-panel { background: linear-gradient(145deg, var(--color-surface), #342920); }
+[data-theme="dark"] .role-dashboard-schedule:hover { background: var(--color-accent-soft); }
+[data-theme="dark"] .role-dashboard-report-list > div { background: linear-gradient(120deg, var(--color-accent-soft), var(--color-surface)); }

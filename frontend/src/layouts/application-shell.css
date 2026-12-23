@@ -1,5 +1,21 @@
 .application-shell { display: grid; grid-template-columns: 250px minmax(0, 1fr); min-height: 100vh; background: var(--color-background); }
 .application-shell__sidebar { position: sticky; top: 0; align-self: start; width: 250px; height: 100vh; min-height: 0; overflow-y: auto; transition: width 180ms ease, transform 180ms ease; }
+.application-shell__sidebar { color: #fffaf4; background: linear-gradient(165deg, #9a7657 0%, #866448 52%, #70513a 100%); border-color: rgb(255 250 244 / 16%); }
+.application-shell__sidebar .ui-sidebar__brand strong,
+.application-shell__sidebar .ui-sidebar__profile strong { color: #fffaf4; }
+.application-shell__sidebar .ui-sidebar__brand span,
+.application-shell__sidebar .ui-sidebar__profile small { color: #f0dfcf; }
+.application-shell__sidebar .ui-sidebar__nav { gap: 7px; }
+.application-shell__sidebar .ui-sidebar__link { min-height: 44px; color: #f7eee5; border: 1px solid transparent; }
+.application-shell__sidebar .ui-sidebar__link:hover { color: #fffaf4; background: rgb(255 250 244 / 13%); border-color: rgb(255 250 244 / 13%); }
+.application-shell__sidebar .ui-sidebar__link.is-active { color: #573d2b; background: #f7eee5; border-color: #f7eee5; box-shadow: 0 3px 9px rgb(51 39 28 / 12%); }
+.application-shell__sidebar .ui-sidebar__link:focus-visible { outline-color: #fffaf4; }
+.application-shell__sidebar .ui-button--ghost { color: #f7eee5; }
+.application-shell__sidebar .ui-button--ghost:hover:not(:disabled) { color: #573d2b; background: #f7eee5; }
+[data-theme="dark"] .application-shell__sidebar { background: linear-gradient(165deg, #654a36 0%, #513a2c 100%); border-color: rgb(255 250 244 / 12%); }
+.application-shell__sidebar .ui-sidebar__link { transition: color 180ms ease, background-color 180ms ease, transform 180ms ease; }
+.application-shell__sidebar .ui-sidebar__link:hover { transform: translateX(2px); }
+.application-shell__sidebar .ui-sidebar__link:focus-visible { outline: 3px solid #9a7657; outline-offset: 2px; }
 .application-shell__main { min-width: 0; min-height: 100vh; }
 .application-shell__main > .ui-topbar { position: sticky; z-index: 5; top: 0; }
 .application-shell__content { min-width: 0; padding: 30px 32px; }
@@ -58,5 +74,7 @@
   .application-shell__content { padding: 22px 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .application-shell__sidebar { transition-duration: .01ms; }
+  .application-shell__sidebar,
+  .application-shell__sidebar .ui-sidebar__link { transition-duration: .01ms; }
+  .application-shell__sidebar .ui-sidebar__link:hover { transform: none; }
 }

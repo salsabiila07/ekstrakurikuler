@@ -1,8 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { listRegistrations } from './registrationService.js';
 import { findSchedule, listSchedules } from './scheduleService.js';
+import { loadCollection, saveCollection } from './stateStore.js';
 
-const attendanceRecords = [];
+const attendanceRecords = loadCollection('attendance', []);
 const attendanceStatuses = ['present', 'permission', 'sick', 'absent'];
 
 function raise(status, message) {
@@ -91,5 +92,6 @@ export function saveScheduleAttendance(scheduleId, coachId, entries) {
     else attendanceRecords.push(record);
     saved.push(attendanceDetails(record));
   }
+  saveCollection('attendance', attendanceRecords);
   return saved;
 }
