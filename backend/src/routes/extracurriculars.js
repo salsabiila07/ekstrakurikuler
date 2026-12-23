@@ -76,7 +76,7 @@ export async function extracurricularRouter(request, response) {
   }
 
   if (request.method === 'DELETE' && id) {
-    if (!deleteExtracurricular(id)) sendJson(response, 404, { success: false, message: 'Ekstrakurikuler tidak ditemukan', errors: [] });
+    if (!await deleteExtracurricular(id)) sendJson(response, 404, { success: false, message: 'Ekstrakurikuler tidak ditemukan', errors: [] });
     else sendJson(response, 200, { success: true, message: 'Ekstrakurikuler berhasil dihapus', data: null });
     return;
   }
@@ -111,11 +111,11 @@ export async function extracurricularRouter(request, response) {
   }
 
   if (request.method === 'POST') {
-    const activity = createExtracurricular(body);
+    const activity = await createExtracurricular(body);
     sendJson(response, 201, { success: true, message: 'Ekstrakurikuler berhasil ditambahkan', data: activity });
     return;
   }
-  const activity = updateExtracurricular(id, body);
+  const activity = await updateExtracurricular(id, body);
   if (!activity) sendJson(response, 404, { success: false, message: 'Ekstrakurikuler tidak ditemukan', errors: [] });
   else sendJson(response, 200, { success: true, message: 'Ekstrakurikuler berhasil diperbarui', data: activity });
 }

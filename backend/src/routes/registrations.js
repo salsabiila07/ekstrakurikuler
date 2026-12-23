@@ -66,7 +66,7 @@ export async function registrationsRouter(request, response) {
       return;
     }
     try {
-      const registration = createRegistration(auth.user, body.extracurricularId.trim(), { studentName, studentClass });
+      const registration = await createRegistration(auth.user, body.extracurricularId.trim(), { studentName, studentClass });
       sendJson(response, 201, { success: true, message: 'Pendaftaran berhasil dikirim', data: registration });
     } catch (error) {
       sendJson(response, error.status || 500, { success: false, message: error.message || 'Pendaftaran gagal diproses', errors: [] });
@@ -102,7 +102,7 @@ export async function registrationsRouter(request, response) {
       return;
     }
     try {
-      const registration = setRegistrationStatus(id, body.status);
+      const registration = await setRegistrationStatus(id, body.status);
       if (!registration) sendJson(response, 404, { success: false, message: 'Pendaftaran tidak ditemukan', errors: [] });
       else sendJson(response, 200, { success: true, message: `Pendaftaran berhasil ${body.status === 'accepted' ? 'diterima' : 'ditolak'}`, data: registration });
     } catch (error) {

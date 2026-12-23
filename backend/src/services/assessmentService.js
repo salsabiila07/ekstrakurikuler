@@ -44,7 +44,7 @@ export function getAssessmentRoster(extracurricularId, coachId) {
   return { activity, students };
 }
 
-export function saveAssessments(coachId, extracurricularId, period, entries) {
+export async function saveAssessments(coachId, extracurricularId, period, entries) {
   const { students } = getAssessmentRoster(extracurricularId, coachId);
   if (typeof period !== 'string' || !/^\d{4}-(1|2)$/.test(period)) raise(422, 'Periode penilaian tidak valid.');
   if (!Array.isArray(entries) || entries.length !== students.length || !students.length) raise(422, 'Penilaian harus diisi untuk semua peserta yang diterima.');
@@ -68,6 +68,6 @@ export function saveAssessments(coachId, extracurricularId, period, entries) {
     else assessments.push(record);
     return assessmentDetails(record);
   });
-  saveCollection('assessments', assessments);
+  await saveCollection('assessments', assessments);
   return saved;
 }

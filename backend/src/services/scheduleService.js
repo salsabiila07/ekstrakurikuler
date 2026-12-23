@@ -152,25 +152,25 @@ export function findSchedule(id) {
   return schedule ? withDetails(schedule) : null;
 }
 
-export function createSchedule(values) {
+export async function createSchedule(values) {
   const schedule = { ...values, id: randomUUID() };
   schedules.push(schedule);
-  saveCollection('schedules', schedules);
+  await saveCollection('schedules', schedules);
   return withDetails(schedule);
 }
 
-export function updateSchedule(id, values) {
+export async function updateSchedule(id, values) {
   const index = schedules.findIndex((item) => item.id === id);
   if (index < 0) return null;
   schedules[index] = { ...schedules[index], ...values, id };
-  saveCollection('schedules', schedules);
+  await saveCollection('schedules', schedules);
   return withDetails(schedules[index]);
 }
 
-export function deleteSchedule(id) {
+export async function deleteSchedule(id) {
   const length = schedules.length;
   schedules = schedules.filter((item) => item.id !== id);
-  if (schedules.length !== length) saveCollection('schedules', schedules);
+  if (schedules.length !== length) await saveCollection('schedules', schedules);
   return schedules.length !== length;
 }
 

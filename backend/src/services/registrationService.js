@@ -48,7 +48,7 @@ export function findRegistration(id) {
   return registration ? withActivity(registration) : null;
 }
 
-export function createRegistration(student, extracurricularId, identity) {
+export async function createRegistration(student, extracurricularId, identity) {
   const activity = findExtracurricular(extracurricularId);
   if (!activity || activity.status !== 'active') raise(404, 'Ekstrakurikuler aktif tidak ditemukan.');
 
@@ -79,7 +79,7 @@ export function createRegistration(student, extracurricularId, identity) {
     status: 'pending',
   };
   registrations.push(registration);
-  saveCollection('registrations', registrations);
+  await saveCollection('registrations', registrations);
   return withActivity(registration);
 }
 
@@ -88,7 +88,7 @@ export function listCoachRegistrations(coachId) {
   return listRegistrations('accepted').filter((registration) => extracurricularIds.has(registration.extracurricularId));
 }
 
-export function setRegistrationStatus(id, status) {
+export async function setRegistrationStatus(id, status) {
   const registration = registrations.find((item) => item.id === id);
   if (!registration) return null;
   if (registration.status !== 'pending') raise(409, 'Hanya pendaftaran yang menunggu dapat diproses.');
@@ -100,6 +100,6 @@ export function setRegistrationStatus(id, status) {
   }
 
   registration.status = status;
-  saveCollection('registrations', registrations);
+  await saveCollection('registrations', registrations);
   return withActivity(registration);
 }

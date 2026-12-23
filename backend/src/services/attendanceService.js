@@ -55,7 +55,7 @@ export function getScheduleAttendance(scheduleId, coachId) {
   return { schedule, students };
 }
 
-export function saveScheduleAttendance(scheduleId, coachId, entries) {
+export async function saveScheduleAttendance(scheduleId, coachId, entries) {
   const schedule = findSchedule(scheduleId);
   if (!schedule) raise(404, 'Jadwal tidak ditemukan.');
   if (schedule.coachId !== coachId) raise(403, 'Jadwal ini bukan tugas Anda.');
@@ -92,6 +92,6 @@ export function saveScheduleAttendance(scheduleId, coachId, entries) {
     else attendanceRecords.push(record);
     saved.push(attendanceDetails(record));
   }
-  saveCollection('attendance', attendanceRecords);
+  await saveCollection('attendance', attendanceRecords);
   return saved;
 }

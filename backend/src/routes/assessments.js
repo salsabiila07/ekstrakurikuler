@@ -56,7 +56,7 @@ export async function assessmentsRouter(request, response) {
       return;
     }
     try {
-      const data = saveAssessments(auth.user.id, body.extracurricularId, body.period, body.entries);
+      const data = await saveAssessments(auth.user.id, body.extracurricularId, body.period, body.entries);
       sendJson(response, 200, { success: true, message: 'Penilaian berhasil disimpan', data });
     } catch (error) { handleError(response, error); }
     return;

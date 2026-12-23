@@ -92,7 +92,7 @@ export async function schedulesRouter(request, response) {
       sendJson(response, 403, { success: false, message: 'Anda hanya dapat menghapus jadwal ekstrakurikuler tugas Anda', errors: [] });
       return;
     }
-    if (!deleteSchedule(id)) sendJson(response, 404, { success: false, message: 'Jadwal tidak ditemukan', errors: [] });
+    if (!await deleteSchedule(id)) sendJson(response, 404, { success: false, message: 'Jadwal tidak ditemukan', errors: [] });
     else sendJson(response, 200, { success: true, message: 'Jadwal berhasil dihapus', data: null });
     return;
   }
@@ -132,10 +132,10 @@ export async function schedulesRouter(request, response) {
 
   try {
     if (request.method === 'POST') {
-      sendJson(response, 201, { success: true, message: 'Jadwal berhasil ditambahkan', data: createSchedule(normalizeSchedule(body)) });
+      sendJson(response, 201, { success: true, message: 'Jadwal berhasil ditambahkan', data: await createSchedule(normalizeSchedule(body)) });
       return;
     }
-    const schedule = updateSchedule(id, normalizeSchedule(body));
+    const schedule = await updateSchedule(id, normalizeSchedule(body));
     if (!schedule) sendJson(response, 404, { success: false, message: 'Jadwal tidak ditemukan', errors: [] });
     else sendJson(response, 200, { success: true, message: 'Jadwal berhasil diperbarui', data: schedule });
   } catch (error) {

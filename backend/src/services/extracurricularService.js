@@ -33,25 +33,25 @@ export function findExtracurricular(id) {
   return activities.find((activity) => activity.id === id) || null;
 }
 
-export function createExtracurricular(values) {
+export async function createExtracurricular(values) {
   const activity = { ...values, quota: Number(values.quota), id: randomUUID() };
   activities = [...activities, activity];
-  saveCollection('activities', activities);
+  await saveCollection('activities', activities);
   return activity;
 }
 
-export function updateExtracurricular(id, values) {
+export async function updateExtracurricular(id, values) {
   const index = activities.findIndex((activity) => activity.id === id);
   if (index < 0) return null;
   activities[index] = { ...activities[index], ...values, quota: Number(values.quota), id };
-  saveCollection('activities', activities);
+  await saveCollection('activities', activities);
   return activities[index];
 }
 
-export function deleteExtracurricular(id) {
+export async function deleteExtracurricular(id) {
   const currentLength = activities.length;
   activities = activities.filter((activity) => activity.id !== id);
-  if (activities.length !== currentLength) saveCollection('activities', activities);
+  if (activities.length !== currentLength) await saveCollection('activities', activities);
   return activities.length !== currentLength;
 }
 

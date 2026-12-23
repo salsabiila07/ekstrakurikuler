@@ -2,69 +2,107 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import pg from 'pg';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const seedFilePath = path.resolve(__dirname, '../../data/sim-ekskul.json');
+const { Pool } = pg;
+const directory = path.dirname(fileURLToPath(import.meta.url));
+const seedFilePath = path.resolve(directory, '../../data/sim-ekskul.json');
 const isVercel = Boolean(process.env.VERCEL);
-
-const dataFilePath = isVercel
-  ? path.join(os.tmpdir(), 'sim-ekskul-data', 'sim-ekskul.json')
-  : seedFilePath;
+const dataFilePath = process.env.SIM_DATA_FILE
+  ? path.resolve(process.env.SIM_DATA_FILE)
+  : isVercel
+    ? path.join(os.tmpdir(), 'sim-ekskul-data', 'sim-ekskul.json')
+    : seedFilePath;
 
 let memoryStore = null;
+let pool = null;
 
 function readInitialState() {
-  const candidates = [dataFilePath, seedFilePath];
-  for (const candidate of candidates) {
+  for (const candidate of [dataFilePath, seedFilePath]) {
     if (fs.existsSync(candidate)) {
       const raw = fs.readFileSync(candidate, 'utf8');
-      return JSON.parse(raw);
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
     }
   }
   return {};
 }
 
-function ensureStore() {
-  if (memoryStore) return memoryStore;
-
-  const initial = readInitialState();
-  memoryStore = typeof initial === 'object' && initial !== null ? initial : {};
-
-  if (isVercel) {
-    try {
-      fs.mkdirSync(path.dirname(dataFilePath), { recursive: true });
-      if (!fs.existsSync(dataFilePath)) {
-        fs.writeFileSync(dataFilePath, JSON.stringify(memoryStore, null, 2), 'utf8');
-      }
-    } catch {
-      // Fallback ke memori jika filesystem sementara gagal ditulis
-    }
+async function initializeStore() {
+  const connectionString = process.env.DATABASE_URL || process.env.POSTGRES_URL;
+  if (!connectionString) {
+    memoryStore = readInitialState();
+    return;
   }
 
-  return memoryStore;
+  pool = new Pool({
+    connectionString,
+    max: isVercel ? 1 : 5,
+    idleTimeoutMillis: 10000,
+    connectionTimeoutMillis: 10000,
+  });
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS sim_ekskul_state (
+      collection_name TEXT PRIMARY KEY,
+      collection_data JSONB NOT NULL,
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `);
+  const result = await pool.query('SELECT collection_name, collection_data FROM sim_ekskul_state');
+  memoryStore = Object.fromEntries(result.rows.map(({ collection_name, collection_data }) => [collection_name, collection_data]));
 }
 
-function persistStore(store) {
+await initializeStore();
+
+function persistLocalStore(store) {
   const targetDir = path.dirname(dataFilePath);
+  const temporaryPath = `${dataFilePath}.tmp`;
   try {
     fs.mkdirSync(targetDir, { recursive: true });
-    fs.writeFileSync(dataFilePath, JSON.stringify(store, null, 2), 'utf8');
+    fs.writeFileSync(temporaryPath, `${JSON.stringify(store, null, 2)}\n`, { encoding: 'utf8', mode: 0o600 });
+    fs.renameSync(temporaryPath, dataFilePath);
   } catch {
-    if (!isVercel) throw new Error(`Gagal menyimpan state ke ${dataFilePath}`);
+    try { fs.rmSync(temporaryPath, { force: true }); } catch {}
+    throw new Error(`Gagal menyimpan state ke ${dataFilePath}`);
   }
 }
 
 export function loadCollection(collectionName, fallback = []) {
-  const store = ensureStore();
-  if (!Array.isArray(store[collectionName])) {
-    store[collectionName] = Array.isArray(fallback) ? [...fallback] : [];
+  if (!Array.isArray(memoryStore[collectionName])) {
+    memoryStore[collectionName] = structuredClone(Array.isArray(fallback) ? fallback : []);
   }
-  return store[collectionName];
+  return memoryStore[collectionName];
 }
 
-export function saveCollection(collectionName, items) {
-  const store = ensureStore();
-  store[collectionName] = Array.isArray(items) ? items : [];
-  persistStore(store);
-  return store[collectionName];
+export async function saveCollection(collectionName, items) {
+  if (!Array.isArray(items)) throw new TypeError(`Koleksi data ${collectionName} harus berupa daftar.`);
+  memoryStore[collectionName] = items;
+
+  if (pool) {
+    await pool.query(
+      `INSERT INTO sim_ekskul_state (collection_name, collection_data, updated_at)
+       VALUES ($1, $2::jsonb, NOW())
+       ON CONFLICT (collection_name) DO UPDATE
+       SET collection_data = EXCLUDED.collection_data, updated_at = NOW()`,
+      [collectionName, JSON.stringify(items)],
+    );
+    return items;
+  }
+
+  if (isVercel) throw new Error('DATABASE_URL wajib diatur agar perubahan data tersimpan permanen di Vercel.');
+  persistLocalStore(memoryStore);
+  return items;
+}
+
+export async function refreshCollections() {
+  if (!pool) return;
+  const result = await pool.query('SELECT collection_name, collection_data FROM sim_ekskul_state');
+  for (const { collection_name, collection_data } of result.rows) {
+    const current = memoryStore[collection_name];
+    if (Array.isArray(current) && Array.isArray(collection_data)) {
+      current.splice(0, current.length, ...collection_data);
+    } else {
+      memoryStore[collection_name] = collection_data;
+    }
+  }
 }

@@ -41,13 +41,14 @@ function verifyPassword(password, storedHash) {
 
 let demoAccounts = loadCollection('accounts', defaultAccounts.map(({ password, ...account }) => ({ ...account, passwordHash: hashPassword(password) })));
 let migratedLegacyPasswords = false;
-demoAccounts = demoAccounts.map((account) => {
-  if (!account.password || account.passwordHash) return account;
+for (let index = 0; index < demoAccounts.length; index += 1) {
+  const account = demoAccounts[index];
+  if (!account.password || account.passwordHash) continue;
   migratedLegacyPasswords = true;
   const { password, ...safeAccount } = account;
-  return { ...safeAccount, passwordHash: hashPassword(password) };
-});
-if (migratedLegacyPasswords) saveCollection('accounts', demoAccounts);
+  demoAccounts[index] = { ...safeAccount, passwordHash: hashPassword(password) };
+}
+if (migratedLegacyPasswords) await saveCollection('accounts', demoAccounts);
 
 function sendJson(response, status, body) {
   response.writeHead(status, { 'content-type': 'application/json; charset=utf-8' });
@@ -105,7 +106,7 @@ export async function authRouter(request, response) {
       status: 'active',
     };
     demoAccounts.push(account);
-    saveCollection('accounts', demoAccounts);
+    await saveCollection('accounts', demoAccounts);
     sendJson(response, 201, { success: true, message: 'Akun berhasil dibuat. Silakan masuk.', data: { username: account.username } });
     return;
   }

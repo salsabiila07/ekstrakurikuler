@@ -7,6 +7,7 @@ import { attendanceRouter } from './routes/attendance.js';
 import { assessmentsRouter } from './routes/assessments.js';
 import { reportsRouter } from './routes/reports.js';
 import { dashboardRouter } from './routes/dashboard.js';
+import { refreshCollections } from './services/stateStore.js';
 
 const port = Number(process.env.PORT) || 3000;
 
@@ -34,6 +35,7 @@ function sendJson(response, status, body) {
 
 export async function handleRequest(request, response) {
   try {
+    await refreshCollections();
     applyCorsHeaders(request, response);
 
     if (request.method === 'OPTIONS') {

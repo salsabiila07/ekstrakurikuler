@@ -76,7 +76,7 @@ export async function attendanceRouter(request, response) {
       return;
     }
     try {
-      const saved = saveScheduleAttendance(scheduleId, auth.user.id, body?.entries);
+      const saved = await saveScheduleAttendance(scheduleId, auth.user.id, body?.entries);
       sendJson(response, 200, { success: true, message: 'Absensi berhasil disimpan', data: saved });
     } catch (error) { handleServiceError(response, error); }
     return;

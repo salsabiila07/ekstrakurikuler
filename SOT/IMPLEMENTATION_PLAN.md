@@ -93,7 +93,7 @@ Add a shared theme context with a persistent light/dark preference, global desig
 Step 4 includes the forgot-password request UI and `/api/auth/forgot-password` response flow with generic account-safe feedback, plus a student Sign Up form, `/api/auth/signup` flow, validation, and an animated balanced Sign In/Sign Up panel switch.
 
 ## Approved Persistent Data Extension
-Backend collections for accounts, extracurriculars, registrations, schedules, attendance, and assessments use atomic local-file persistence under `backend/data/`. Keep that generated data out of version control and store account passwords as salted hashes.
+Backend collections for accounts, extracurriculars, registrations, schedules, attendance, and assessments remain available after restarts. Local development uses atomic local-file persistence under `backend/data/`; Vercel production uses PostgreSQL via `DATABASE_URL`. Keep local generated data out of version control and store account passwords as salted hashes.
 
 ## Approved Vercel Deployment Extension
-Build the frontend from the repository root and serve `/api/*` through a Vercel Node.js catch-all function. Keep SPA routes on `frontend/dist`. Configure `AUTH_SECRET` in Vercel; use `DEMO_AUTH=true` only when the deployment intentionally needs the seeded demo accounts. Vercel production data uses a durable external database, not `/tmp`.
+Build the frontend from the repository root and serve `/api/*` through a Vercel Node.js catch-all function. Keep SPA routes on `frontend/dist`. Configure `AUTH_SECRET` and `DATABASE_URL` in Vercel; use `DEMO_AUTH=true` only when the deployment intentionally needs the seeded demo accounts. Never use `/tmp` as production data storage.
