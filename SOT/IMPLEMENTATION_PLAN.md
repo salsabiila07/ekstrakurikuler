@@ -94,3 +94,6 @@ Step 4 includes the forgot-password request UI and `/api/auth/forgot-password` r
 
 ## Approved Persistent Data Extension
 Backend collections for accounts, extracurriculars, registrations, schedules, attendance, and assessments use atomic local-file persistence under `backend/data/`. Keep that generated data out of version control and store account passwords as salted hashes.
+
+## Approved Vercel Deployment Extension
+Build the frontend from the repository root and serve `/api/*` through a Vercel Node.js catch-all function. Keep SPA routes on `frontend/dist`. Configure `AUTH_SECRET` in Vercel; use `DEMO_AUTH=true` only when the deployment intentionally needs the seeded demo accounts. Vercel production data uses a durable external database, not `/tmp`.

@@ -9,3 +9,6 @@
 The approved SOT is in `SOT/`. `AGENTS.md` is the execution contract.
 
 Note: Current Vite documentation requires a compatible modern Node.js version; check your installed Node version before scaffolding if Codex reports a Vite engine/version error.
+
+## Vercel Deployment
+Set the Vercel project root to the repository root. `vercel.json` builds `frontend/dist` and routes the Node API from `api/[...path].js`. Add a strong `AUTH_SECRET` in Vercel Project Settings → Environment Variables. For a demo deployment that needs the built-in admin, coach, student, and principal accounts, also set `DEMO_AUTH=true`. Durable Vercel data needs the configured external database; `/tmp` is only temporary.

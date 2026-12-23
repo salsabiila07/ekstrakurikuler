@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
-const AUTH_SECRET = process.env.AUTH_SECRET || process.env.SESSION_SECRET || 'sim-ekskul-dev-secret';
+const AUTH_SECRET = process.env.AUTH_SECRET || process.env.SESSION_SECRET || (!process.env.VERCEL ? 'sim-ekskul-dev-secret' : '');
+if (!AUTH_SECRET) throw new Error('AUTH_SECRET wajib diatur untuk deployment Vercel.');
 
 function verifyAuthToken(token) {
   if (typeof token !== 'string' || !token.includes('.')) return null;

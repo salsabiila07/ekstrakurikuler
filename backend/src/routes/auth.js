@@ -2,7 +2,8 @@ import { createHmac, randomBytes, randomUUID, scryptSync, timingSafeEqual } from
 import { loadCollection, saveCollection } from '../services/stateStore.js';
 import { requireAuth } from '../middleware/auth.js';
 
-const AUTH_SECRET = process.env.AUTH_SECRET || process.env.SESSION_SECRET || 'sim-ekskul-dev-secret';
+const AUTH_SECRET = process.env.AUTH_SECRET || process.env.SESSION_SECRET || (!process.env.VERCEL ? 'sim-ekskul-dev-secret' : '');
+if (!AUTH_SECRET) throw new Error('AUTH_SECRET wajib diatur untuk deployment Vercel.');
 
 function toBase64Url(value) {
   return Buffer.from(value, 'utf8').toString('base64url');

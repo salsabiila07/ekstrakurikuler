@@ -76,3 +76,6 @@ Login includes a forgot-password request flow that accepts a username or email, 
 
 ## Approved Persistent Data Extension
 Backend accounts, extracurricular changes, registrations, schedules, attendance, and assessments are stored in a local backend data file and remain available after backend restarts. The local data file is excluded from version control; account passwords are stored as salted hashes.
+
+## Approved Vercel Deployment Extension
+Deploy the React/Vite application and its Node.js API on Vercel. Role dashboards and extracurricular data must load through the deployed same-origin API. Persistent production data must use durable external storage rather than Vercel's temporary filesystem.

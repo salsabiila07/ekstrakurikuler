@@ -32,7 +32,7 @@ function sendJson(response, status, body) {
   response.end(JSON.stringify(body));
 }
 
-const server = createServer(async (request, response) => {
+export async function handleRequest(request, response) {
   try {
     applyCorsHeaders(request, response);
 
@@ -100,8 +100,11 @@ const server = createServer(async (request, response) => {
       response.end();
     }
   }
-});
+}
 
-server.listen(port, () => {
-  console.log(`SIM Ekstrakurikuler API berjalan di port ${port}`);
-});
+if (!process.env.VERCEL) {
+  const server = createServer(handleRequest);
+  server.listen(port, () => {
+    console.log(`SIM Ekstrakurikuler API berjalan di port ${port}`);
+  });
+}
