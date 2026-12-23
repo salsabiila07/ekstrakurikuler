@@ -1,7 +1,21 @@
-import { randomBytes, randomUUID, scryptSync, timingSafeEqual } from 'node:crypto';
-import { createSession, deleteSession } from '../services/sessionService.js';
+import { createHmac, randomBytes, randomUUID, scryptSync, timingSafeEqual } from 'node:crypto';
 import { loadCollection, saveCollection } from '../services/stateStore.js';
 import { requireAuth } from '../middleware/auth.js';
+
+const AUTH_SECRET = process.env.AUTH_SECRET || process.env.SESSION_SECRET || 'sim-ekskul-dev-secret';
+
+function toBase64Url(value) {
+  return Buffer.from(value, 'utf8').toString('base64url');
+}
+
+function signAuthToken(user, ttlSeconds = 60 * 60 * 24) {
+  const payload = toBase64Url(JSON.stringify({
+    user,
+    exp: Math.floor(Date.now() / 1000) + ttlSeconds,
+  }));
+  const sig = createHmac('sha256', AUTH_SECRET).update(payload).digest('base64url');
+  return `${payload}.${sig}`;
+}
 
 const defaultAccounts = process.env.NODE_ENV === 'development' || process.env.DEMO_AUTH === 'true' ? [
   { id: 'demo-admin', name: 'Admin Demo', username: 'admin', email: 'admin@giriharjo.sch.id', password: 'admin123', role: 'admin', status: 'active' },
@@ -122,7 +136,7 @@ export async function authRouter(request, response) {
     }
 
     const user = { id: account.id, name: account.name, username: account.username, role: account.role };
-    const token = createSession(user);
+    const token = signAuthToken(user);
     sendJson(response, 200, { success: true, message: 'Berhasil masuk', data: { user, token } });
     return;
   }
@@ -160,7 +174,6 @@ export async function authRouter(request, response) {
   if (path === '/api/auth/logout' && request.method === 'POST') {
     const auth = requireAuth(request, response);
     if (!auth) return;
-    deleteSession(auth.token);
     sendJson(response, 200, { success: true, message: 'Berhasil keluar', data: null });
     return;
   }
