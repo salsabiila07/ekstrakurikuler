@@ -92,4 +92,16 @@ const server = createServer(async (request, response) => {
       return;
     }
 
-    sendJson(response,
+    sendJson(response, 404, { success: false, message: 'Rute tidak ditemukan', errors: [] });
+  } catch {
+    if (!response.headersSent) {
+      sendJson(response, 500, { success: false, message: 'Terjadi kesalahan pada server', errors: [] });
+    } else {
+      response.end();
+    }
+  }
+});
+
+server.listen(port, () => {
+  console.log(`SIM Ekstrakurikuler API berjalan di port ${port}`);
+});
