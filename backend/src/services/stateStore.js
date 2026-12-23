@@ -1,20 +1,17 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const seedFile = path.resolve(__dirname, '../../data/sim-ekskul.json');
 const isVercel = Boolean(process.env.VERCEL);
-const dataFile = isVercel
-  ? path.join(os.tmpdir(), 'sim-ekskul.json')
-  : seedFile;
+const dataDir = isVercel
+  ? path.join(os.tmpdir(), 'sim-ekskul-data')
+  : path.resolve(process.cwd(), 'backend/data');
 
-function ensureDataFile() {
-  const dir = path.dirname(dataFile);
-  fs.mkdirSync(dir, { recursive: true });
-  if (!fs.existsSync(dataFile) && fs.existsSync(seedFile)) {
-    fs.copyFileSync(seedFile, dataFile);
-  }
-  return dataFile;
+function persist(filePath, data) {
+  const targetDir = isVercel ? dataDir : path.dirname(filePath);
+  fs.mkdirSync(targetDir, { recursive: true });
+  const targetFile = isVercel
+    ? path.join(targetDir, path.basename(filePath))
+    : filePath;
+  fs.writeFileSync(targetFile, JSON.stringify(data, null, 2), 'utf8');
 }
