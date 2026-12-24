@@ -1,5 +1,4 @@
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
@@ -10,9 +9,7 @@ const seedFilePath = path.resolve(directory, '../../data/sim-ekskul.json');
 const isVercel = Boolean(process.env.VERCEL);
 const dataFilePath = process.env.SIM_DATA_FILE
   ? path.resolve(process.env.SIM_DATA_FILE)
-  : isVercel
-    ? path.join(os.tmpdir(), 'sim-ekskul-data', 'sim-ekskul.json')
-    : seedFilePath;
+  : seedFilePath;
 
 let memoryStore = null;
 let pool = null;
@@ -29,8 +26,14 @@ function readInitialState() {
 }
 
 async function initializeStore() {
-  const connectionString = process.env.DATABASE_URL || process.env.POSTGRES_URL;
+  const connectionString = process.env.DATABASE_URL
+    || process.env.POSTGRES_URL
+    || process.env.POSTGRES_PRISMA_URL
+    || process.env.POSTGRES_URL_NON_POOLING;
   if (!connectionString) {
+    if (isVercel) {
+      throw new Error('PostgreSQL belum dikonfigurasi. Tambahkan DATABASE_URL atau POSTGRES_URL pada Environment Variables Vercel.');
+    }
     memoryStore = readInitialState();
     return;
   }

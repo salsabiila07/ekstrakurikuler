@@ -95,7 +95,8 @@ export async function handleRequest(request, response) {
     }
 
     sendJson(response, 404, { success: false, message: 'Rute tidak ditemukan', errors: [] });
-  } catch {
+  } catch (error) {
+    console.error('API request failed:', error);
     if (!response.headersSent) {
       sendJson(response, 500, { success: false, message: 'Terjadi kesalahan pada server', errors: [] });
     } else {
