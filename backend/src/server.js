@@ -1,4 +1,6 @@
+
 import { createServer } from 'node:http';
+
 import { authRouter } from './routes/auth.js';
 import { extracurricularRouter } from './routes/extracurriculars.js';
 import { registrationsRouter } from './routes/registrations.js';
@@ -19,23 +21,35 @@ const allowedOrigins = new Set([
 
 function applyCorsHeaders(request, response) {
   const origin = request.headers.origin;
+
   if (origin && allowedOrigins.has(origin)) {
-    response.setHeader('access-control-allow-origin', origin);
-    response.setHeader('vary', 'Origin');
+    response.setHeader('Access-Control-Allow-Origin', origin);
+    response.setHeader('Vary', 'Origin');
   }
-  response.setHeader('access-control-allow-methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
-  response.setHeader('access-control-allow-headers', 'Content-Type, Authorization');
-  response.setHeader('access-control-max-age', '86400');
+
+  response.setHeader(
+    'Access-Control-Allow-Methods',
+    'GET, POST, PUT, PATCH, DELETE, OPTIONS'
+  );
+
+  response.setHeader(
+    'Access-Control-Allow-Headers',
+    'Content-Type, Authorization'
+  );
+
+  response.setHeader('Access-Control-Max-Age', '86400');
 }
 
 function sendJson(response, status, body) {
-  response.writeHead(status, { 'content-type': 'application/json; charset=utf-8' });
+  response.writeHead(status, {
+    'Content-Type': 'application/json; charset=utf-8',
+  });
+
   response.end(JSON.stringify(body));
 }
 
 export async function handleRequest(request, response) {
   try {
-    await refreshCollections();
     applyCorsHeaders(request, response);
 
     if (request.method === 'OPTIONS') {
@@ -44,70 +58,133 @@ export async function handleRequest(request, response) {
       return;
     }
 
-    const requestUrl = new URL(request.url || '/', 'http://localhost');
-    if (requestUrl.pathname.startsWith('/api/v1/')) {
-      request.url = `${requestUrl.pathname.replace(/^\/api\/v1/, '/api')}${requestUrl.search}`;
+    const requestUrl = new URL(
+      request.url || '/',
+      'http://localhost'
+    );
+
+    // Normalisasi endpoint API
+    let pathname = requestUrl.pathname.replace(/\/+$/, '') || '/';
+
+    // Mendukung prefix /api/v1
+    if (pathname === '/api/v1' || pathname.startsWith('/api/v1/')) {
+      pathname = pathname.replace(/^\/api\/v1/, '/api') || '/api';
     }
 
-    if (request.url === '/api/health' && request.method === 'GET') {
-      sendJson(response, 200, { success: true, message: 'Backend siap', data: { status: 'ok' } });
+    // Perbarui URL agar router menerima path yang sudah dinormalisasi
+    request.url = `${pathname}${requestUrl.search}`;
+
+    // Refresh data PostgreSQL
+    await refreshCollections();
+
+    // Health Check
+    if (pathname === '/api/health' && request.method === 'GET') {
+      sendJson(response, 200, {
+        success: true,
+        message: 'Backend siap',
+        data: {
+          status: 'ok',
+        },
+      });
       return;
     }
 
-    if (request.url?.startsWith('/api/auth')) {
+    // Authentication
+    if (pathname === '/api/auth' || pathname.startsWith('/api/auth/')) {
       await authRouter(request, response);
       return;
     }
 
-    if (request.url?.startsWith('/api/dashboard')) {
+    // Dashboard
+    if (
+      pathname === '/api/dashboard' ||
+      pathname.startsWith('/api/dashboard/')
+    ) {
       await dashboardRouter(request, response);
       return;
     }
 
-    if (request.url?.startsWith('/api/extracurriculars')) {
+    // Extracurriculars
+    if (
+      pathname === '/api/extracurriculars' ||
+      pathname.startsWith('/api/extracurriculars/')
+    ) {
       await extracurricularRouter(request, response);
       return;
     }
 
-    if (request.url?.startsWith('/api/registrations')) {
+    // Registrations
+    if (
+      pathname === '/api/registrations' ||
+      pathname.startsWith('/api/registrations/')
+    ) {
       await registrationsRouter(request, response);
       return;
     }
 
-    if (request.url?.startsWith('/api/schedules')) {
+    // Schedules
+    if (
+      pathname === '/api/schedules' ||
+      pathname.startsWith('/api/schedules/')
+    ) {
       await schedulesRouter(request, response);
       return;
     }
 
-    if (request.url?.startsWith('/api/attendance')) {
+    // Attendance
+    if (
+      pathname === '/api/attendance' ||
+      pathname.startsWith('/api/attendance/')
+    ) {
       await attendanceRouter(request, response);
       return;
     }
 
-    if (request.url?.startsWith('/api/assessments')) {
+    // Assessments
+    if (
+      pathname === '/api/assessments' ||
+      pathname.startsWith('/api/assessments/')
+    ) {
       await assessmentsRouter(request, response);
       return;
     }
 
-    if (request.url?.startsWith('/api/reports')) {
+    // Reports
+    if (
+      pathname === '/api/reports' ||
+      pathname.startsWith('/api/reports/')
+    ) {
       await reportsRouter(request, response);
       return;
     }
 
-    sendJson(response, 404, { success: false, message: 'Rute tidak ditemukan', errors: [] });
+    // Route tidak ditemukan
+    sendJson(response, 404, {
+      success: false,
+      message: 'Rute tidak ditemukan',
+      errors: [],
+    });
+
   } catch (error) {
     console.error('API request failed:', error);
+
     if (!response.headersSent) {
-      sendJson(response, 500, { success: false, message: 'Terjadi kesalahan pada server', errors: [] });
+      sendJson(response, 500, {
+        success: false,
+        message: 'Terjadi kesalahan pada server',
+        errors: [],
+      });
     } else {
       response.end();
     }
   }
 }
 
+// Jalankan server jika bukan environment Vercel
 if (!process.env.VERCEL) {
   const server = createServer(handleRequest);
-  server.listen(port, () => {
+
+  server.listen(port, '0.0.0.0', () => {
     console.log(`SIM Ekstrakurikuler API berjalan di port ${port}`);
   });
 }
