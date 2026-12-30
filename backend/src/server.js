@@ -9,6 +9,7 @@ import { attendanceRouter } from './routes/attendance.js';
 import { assessmentsRouter } from './routes/assessments.js';
 import { reportsRouter } from './routes/reports.js';
 import { dashboardRouter } from './routes/dashboard.js';
+
 import { refreshCollections } from './services/stateStore.js';
 
 const port = Number(process.env.PORT) || 3000;
@@ -63,21 +64,31 @@ export async function handleRequest(request, response) {
       'http://localhost'
     );
 
-    // Normalisasi endpoint API
     let pathname = requestUrl.pathname.replace(/\/+$/, '') || '/';
 
-    // Mendukung prefix /api/v1
-    if (pathname === '/api/v1' || pathname.startsWith('/api/v1/')) {
-      pathname = pathname.replace(/^\/api\/v1/, '/api') || '/api';
+    // Mendukung API versi lama
+    if (pathname.startsWith('/api/v1/')) {
+      pathname = pathname.replace(/^\/api\/v1/, '/api');
     }
 
-    // Perbarui URL agar router menerima path yang sudah dinormalisasi
-    request.url = `${pathname}${requestUrl.search}`;
+    request.url = pathname + requestUrl.search;
 
-    // Refresh data PostgreSQL
     await refreshCollections();
 
-    // Health Check
+    // Halaman utama
+    if (pathname === '/' && request.method === 'GET') {
+      sendJson(response, 200, {
+        success: true,
+        message: 'SIM Ekstrakurikuler Backend Aktif',
+        data: {
+          status: 'running',
+          service: 'SIM Ekstrakurikuler API',
+        },
+      });
+      return;
+    }
+
+    // Health check
     if (pathname === '/api/health' && request.method === 'GET') {
       sendJson(response, 200, {
         success: true,
@@ -96,72 +107,51 @@ export async function handleRequest(request, response) {
     }
 
     // Dashboard
-    if (
-      pathname === '/api/dashboard' ||
-      pathname.startsWith('/api/dashboard/')
-    ) {
+    if (pathname === '/api/dashboard' || pathname.startsWith('/api/dashboard/')) {
       await dashboardRouter(request, response);
       return;
     }
 
-    // Extracurriculars
-    if (
-      pathname === '/api/extracurriculars' ||
-      pathname.startsWith('/api/extracurriculars/')
-    ) {
+    // Ekstrakurikuler
+    if (pathname === '/api/extracurriculars' || pathname.startsWith('/api/extracurriculars/')) {
       await extracurricularRouter(request, response);
       return;
     }
 
-    // Registrations
-    if (
-      pathname === '/api/registrations' ||
-      pathname.startsWith('/api/registrations/')
-    ) {
+    // Pendaftaran
+    if (pathname === '/api/registrations' || pathname.startsWith('/api/registrations/')) {
       await registrationsRouter(request, response);
       return;
     }
 
-    // Schedules
-    if (
-      pathname === '/api/schedules' ||
-      pathname.startsWith('/api/schedules/')
-    ) {
+    // Jadwal
+    if (pathname === '/api/schedules' || pathname.startsWith('/api/schedules/')) {
       await schedulesRouter(request, response);
       return;
     }
 
-    // Attendance
-    if (
-      pathname === '/api/attendance' ||
-      pathname.startsWith('/api/attendance/')
-    ) {
+    // Absensi
+    if (pathname === '/api/attendance' || pathname.startsWith('/api/attendance/')) {
       await attendanceRouter(request, response);
       return;
     }
 
-    // Assessments
-    if (
-      pathname === '/api/assessments' ||
-      pathname.startsWith('/api/assessments/')
-    ) {
+    // Penilaian
+    if (pathname === '/api/assessments' || pathname.startsWith('/api/assessments/')) {
       await assessmentsRouter(request, response);
       return;
     }
 
-    // Reports
-    if (
-      pathname === '/api/reports' ||
-      pathname.startsWith('/api/reports/')
-    ) {
+    // Laporan
+    if (pathname === '/api/reports' || pathname.startsWith('/api/reports/')) {
       await reportsRouter(request, response);
       return;
     }
 
-    // Route tidak ditemukan
     sendJson(response, 404, {
       success: false,
       message: 'Rute tidak ditemukan',
+      path: pathname,
       errors: [],
     });
 
@@ -172,7 +162,7 @@ export async function handleRequest(request, response) {
       sendJson(response, 500, {
         success: false,
         message: 'Terjadi kesalahan pada server',
-        errors: [],
+        errors: [error.message],
       });
     } else {
       response.end();
@@ -180,7 +170,6 @@ export async function handleRequest(request, response) {
   }
 }
 
-// Jalankan server jika bukan environment Vercel
 if (!process.env.VERCEL) {
   const server = createServer(handleRequest);
 
