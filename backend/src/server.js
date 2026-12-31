@@ -1,4 +1,3 @@
-
 import { createServer } from 'node:http';
 
 import { authRouter } from './routes/auth.js';
@@ -67,9 +66,11 @@ export async function handleRequest(request, response) {
 
     let pathname = requestUrl.pathname.replace(/\/+$/, '') || '/';
 
-    // Mendukung API versi lama
+    // Mendukung API versi lama dan rute auth tanpa prefix /api
     if (pathname.startsWith('/api/v1/')) {
       pathname = pathname.replace(/^\/api\/v1/, '/api');
+    } else if (pathname === '/auth' || pathname.startsWith('/auth/')) {
+      pathname = `/api${pathname}`;
     }
 
     request.url = pathname + requestUrl.search;
@@ -155,7 +156,6 @@ export async function handleRequest(request, response) {
       path: pathname,
       errors: [],
     });
-
   } catch (error) {
     console.error('API request failed:', error);
 
