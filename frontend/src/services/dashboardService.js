@@ -1,4 +1,5 @@
 import { apiRequest } from './apiClient.js';
+import { extracurricularService } from './extracurricularService.js';
 import { registrationService } from './registrationService.js';
 
 function addDaysToToday(days) {
@@ -8,15 +9,28 @@ function addDaysToToday(days) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
 
-function recentMonths() {
+function registrationMonths(registrations) {
   const today = new Date();
-  return Array.from({ length: 6 }, (_, index) => {
-    const month = new Date(today.getFullYear(), today.getMonth() - 5 + index, 1);
+  const months = Array.from({ length: 6 }, (_, index) => {
+    const date = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - 5 + index, 1));
+    const key = `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}`;
     return {
-      label: new Intl.DateTimeFormat('id-ID', { month: 'short' }).format(month),
-      value: [18, 24, 19, 31, 27, 32][index],
+      key,
+      label: new Intl.DateTimeFormat('id-ID', { month: 'short', timeZone: 'UTC' }).format(date),
+      value: 0,
     };
   });
+  const counts = new Map(months.map((month) => [month.key, month]));
+
+  for (const registration of registrations) {
+    const date = new Date(registration.registrationDate);
+    if (Number.isNaN(date.getTime())) continue;
+    const key = `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}`;
+    const month = counts.get(key);
+    if (month) month.value += 1;
+  }
+
+  return months.map(({ label, value }) => ({ label, value }));
 }
 
 const overview = {
@@ -25,14 +39,6 @@ const overview = {
     { key: 'coaches', label: 'Pembina', value: 5, detail: 'Pembina aktif' },
     { key: 'applicants', label: 'Pendaftar', value: 1, detail: 'Total pendaftar' },
     { key: 'active', label: 'Kegiatan aktif', value: 5, detail: 'Berjalan saat ini' },
-  ],
-  registrations: recentMonths(),
-  participants: [
-    { name: 'Pramuka', value: 68 },
-    { name: 'Tari', value: 18 },
-    { name: 'IT', value: 14 },
-    { name: 'Bahasa Inggris', value: 24 },
-    { name: 'BTQ', value: 30 },
   ],
   schedules: [
     { id: 'schedule-1', name: 'Pramuka', date: addDaysToToday(1), time: '14.00–15.30', location: 'Lapangan sekolah', coach: 'Pembina Pramuka' },
@@ -48,9 +54,27 @@ const overview = {
 
 export const dashboardService = {
   async getOverview() {
-    const registrations = await registrationService.getAll();
-    return { ...overview, stats: overview.stats.map((item) => item.key === 'applicants'
-      ? { ...item, value: registrations.length, detail: 'Total pengajuan pendaftaran' } : item) };
+    const [registrations, activities] = await Promise.all([
+      registrationService.getAll(),
+      extracurricularService.getAll(),
+    ]);
+    const acceptedRegistrations = registrations.filter((registration) => registration.status === 'accepted');
+    const stats = overview.stats.map((item) => {
+      if (item.key === 'activities') return { ...item, value: activities.length, detail: 'Kegiatan tersedia' };
+      if (item.key === 'applicants') return { ...item, value: registrations.length, detail: 'Total pengajuan pendaftaran' };
+      if (item.key === 'active') return { ...item, value: activities.filter((activity) => activity.status === 'active').length, detail: 'Berjalan saat ini' };
+      return item;
+    });
+
+    return {
+      ...overview,
+      stats,
+      registrations: registrationMonths(registrations),
+      participants: activities.map((activity) => ({
+        name: activity.name,
+        value: acceptedRegistrations.filter((registration) => registration.extracurricularId === activity.id).length,
+      })),
+    };
   },
 
   getRoleOverview() {

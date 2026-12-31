@@ -19,13 +19,13 @@ function formatScheduleDate(value) {
 }
 
 function RegistrationChart({ data }) {
-  if (!data.length) return <EmptyState title="Belum ada data pendaftaran" description="Ringkasan pendaftaran akan tampil setelah data tersedia." />;
+  if (!data.length || data.every((item) => item.value === 0)) return <EmptyState title="Belum ada pendaftaran" description="Grafik akan terisi setelah siswa mengirim pendaftaran." />;
   const max = Math.max(...data.map((item) => item.value), 1);
   return (
     <ol className="dashboard-registration-chart" aria-label="Jumlah pendaftar dalam enam bulan terakhir">
       {data.map(({ label, value }) => <li key={label} aria-label={`${label}: ${value} pendaftar`}>
         <span className="dashboard-registration-chart__value">{value}</span>
-        <span className="dashboard-registration-chart__track" aria-hidden="true"><span style={{ height: `${Math.max((value / max) * 100, 5)}%` }} /></span>
+        <span className="dashboard-registration-chart__track" aria-hidden="true"><span style={{ height: `${(value / max) * 100}%` }} /></span>
         <span className="dashboard-registration-chart__month">{label}</span>
       </li>)}
     </ol>
@@ -33,7 +33,7 @@ function RegistrationChart({ data }) {
 }
 
 function ParticipantsChart({ data }) {
-  if (!data.length) return <EmptyState title="Belum ada peserta" description="Ringkasan peserta tampil setelah ada siswa di kegiatan." />;
+  if (!data.length || data.every((item) => item.value === 0)) return <EmptyState title="Belum ada peserta diterima" description="Jumlah peserta akan tampil setelah pendaftaran disetujui." />;
   const max = Math.max(...data.map((item) => item.value), 1);
   return (
     <ul className="dashboard-participant-chart" aria-label="Jumlah peserta per ekstrakurikuler">
