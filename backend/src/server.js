@@ -20,6 +20,17 @@ const allowedOrigins = new Set([
   'http://127.0.0.1:5173',
 ]);
 
+const unprefixedApiRoutes = [
+  '/auth',
+  '/dashboard',
+  '/extracurriculars',
+  '/registrations',
+  '/schedules',
+  '/attendance',
+  '/assessments',
+  '/reports',
+];
+
 function applyCorsHeaders(request, response) {
   const origin = request.headers.origin;
 
@@ -49,6 +60,24 @@ function sendJson(response, status, body) {
   response.end(JSON.stringify(body));
 }
 
+function normalizePathname(rawPathname) {
+  let pathname = rawPathname.replace(/\/+$/, '') || '/';
+
+  if (pathname.startsWith('/api/v1/')) {
+    return pathname.replace(/^\/api\/v1/, '/api');
+  }
+
+  const matchedUnprefixed = unprefixedApiRoutes.find(
+    (route) => pathname === route || pathname.startsWith(`${route}/`)
+  );
+
+  if (matchedUnprefixed) {
+    return `/api${pathname}`;
+  }
+
+  return pathname;
+}
+
 export async function handleRequest(request, response) {
   try {
     applyCorsHeaders(request, response);
@@ -59,19 +88,8 @@ export async function handleRequest(request, response) {
       return;
     }
 
-    const requestUrl = new URL(
-      request.url || '/',
-      'http://localhost'
-    );
-
-    let pathname = requestUrl.pathname.replace(/\/+$/, '') || '/';
-
-    // Mendukung API versi lama dan rute auth tanpa prefix /api
-    if (pathname.startsWith('/api/v1/')) {
-      pathname = pathname.replace(/^\/api\/v1/, '/api');
-    } else if (pathname === '/auth' || pathname.startsWith('/auth/')) {
-      pathname = `/api${pathname}`;
-    }
+    const requestUrl = new URL(request.url || '/', 'http://localhost');
+    const pathname = normalizePathname(requestUrl.pathname);
 
     request.url = pathname + requestUrl.search;
 
