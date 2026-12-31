@@ -84,8 +84,9 @@ const seededDefaultAccounts = defaultAccounts.map(({ password, ...account }) => 
   passwordHash: hashPassword(password),
 }));
 
-function getAccountsCollection() {
-  const current = [...loadCollection('accounts', seededDefaultAccounts)];
+async function getAccountsCollection() {
+  const loaded = await loadCollection('accounts', seededDefaultAccounts);
+  const current = Array.isArray(loaded) ? [...loaded] : [...seededDefaultAccounts];
 
   if (process.env.DEMO_AUTH === 'true') {
     for (const demo of seededDefaultAccounts) {
@@ -99,6 +100,17 @@ function getAccountsCollection() {
   }
 
   return current;
+}
+
+function normalizeAuthPath(rawPathname) {
+  const trimmed = rawPathname.replace(/\/+$/, '') || '/';
+  if (trimmed === '/auth' || trimmed.startsWith('/auth/')) {
+    return `/api${trimmed}`;
+  }
+  if (trimmed === '/api/v1/auth' || trimmed.startsWith('/api/v1/auth/')) {
+    return trimmed.replace(/^\/api\/v1\//, '/api/');
+  }
+  return trimmed;
 }
 
 function sendJson(response, status, body) {
@@ -116,7 +128,8 @@ async function readBody(request) {
 }
 
 export async function authRouter(request, response) {
-  const path = new URL(request.url, 'http://localhost').pathname;
+  const rawPath = new URL(request.url, 'http://localhost').pathname;
+  const path = normalizeAuthPath(rawPath);
 
   if (path === '/api/auth/signup' && request.method === 'POST') {
     let body;
@@ -154,7 +167,7 @@ export async function authRouter(request, response) {
       return;
     }
 
-    const accounts = getAccountsCollection();
+    const accounts = await getAccountsCollection();
     const exists = accounts.some(
       (candidate) => candidate.username === username || candidate.email === username
     );
@@ -203,7 +216,7 @@ export async function authRouter(request, response) {
       return;
     }
 
-    const accounts = getAccountsCollection();
+    const accounts = await getAccountsCollection();
     const account = accounts.find(
       (candidate) => candidate.username === username || candidate.email === username
     );
